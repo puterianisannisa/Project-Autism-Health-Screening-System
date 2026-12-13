@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'feedback' => [
+        [
+            'name' => 'Dr Aina Rahman', 'role' => 'Developmental paediatrician', 'clinic' => 'Harbour Child Centre',
+            'area' => 'Taman Pelangi', 'hours' => 'Mon–Fri, 9 am–5 pm', 'contact' => 'care@harbour.example',
+            'at' => '14 Dec 2026, 10:20 am', 'shared' => '13 Dec 2026, 4:35 pm', 'items' => 'the screening report and 14-day observation summary',
+            'visit' => true,
+            'assessment' => 'Adam pointed to his water bottle to ask for a drink and brought you a book to read together. On three days you also noted that he did not respond to familiar requests during play. I’d like to understand whether that happens in quieter settings too.',
+            'reason' => 'I recommend a visit to discuss the repeated observations. The report alone doesn’t explain why his responses varied.',
+            'next' => 'Bring your journal and two examples of instructions Adam usually understands. Note what he was doing and how he responded each time.',
+        ],
+        [
+            'name' => 'Michelle Tan', 'role' => 'Speech and language therapist', 'clinic' => 'Garden Family Clinic',
+            'area' => 'Bukit Indah', 'hours' => 'Tue–Sat, 9 am–4 pm', 'contact' => 'family@garden.example',
+            'at' => '10 Dec 2026, 2:15 pm', 'shared' => '9 Dec 2026, 11:40 am', 'items' => 'your play observations and a photo of story time',
+            'visit' => false,
+            'assessment' => 'You described Adam taking turns rolling a ball and pointing to a dog in his book to show you. Those are useful examples of sharing attention. The photograph captures one moment, so your notes about what he did next are especially helpful.',
+            'reason' => 'For this play activity, I suggest reviewing your notes at the routine visit already planned. If you have concerns or notice a loss of skills, contact his doctor sooner.',
+            'next' => 'At story time, pause on a favourite page. Record whether Adam points, makes a sound or looks towards you, and how you respond.',
+        ],
+    ],
+    'scenarios' => [
+        'active' => ['In progress', 'Low', 1, 5],
+        'new' => ['New report', 'Low', 2, 0],
+        'moderate' => ['Moderate likelihood', 'Moderate', 5, 0],
+        'high' => ['High likelihood', 'High', 10, 0],
+        'concern' => ['Parent concern', 'Low', 1, 6],
+        'complete' => ['Completed journal', 'Low', 1, 15],
+    ],
+    'questions' => [
+        ['Sharing attention', 'Did your child point out something interesting to you?'],
+        ['Play', 'Did your child invite you to join an activity?'],
+        ['Gestures', 'Did your child use a gesture to ask for something?'],
+        ['Play', 'Did your child explore how a familiar toy works?'],
+        ['Imitation', 'Did your child copy something you did during a routine?'],
+        ['Communication', 'Did your child use a sound, word or gesture to ask for help?'],
+        ['Play', 'Did you take turns in a game together?'],
+        ['Imitation', 'Did your child pretend to feed a toy or care for a doll?'],
+        ['Understanding', 'Did your child respond to a familiar, simple instruction?'],
+        ['Sharing attention', 'Did your child show you an object they liked?'],
+        ['Communication', 'Did your child show a preference between two choices?'],
+        ['Connection', 'Did your child turn to you for reassurance in a new situation?'],
+        ['Learning', 'Did your child try a household task after watching you?'],
+        ['Connection', 'Did your child start an interaction with someone familiar?'],
+    ],
+    'places' => [
+        'pelangi' => ['Southern Child Specialist Clinic', 'Developmental assessment', 'Taman Pelangi', '1, Ground Floor, Blok F, Pusat Komersial Pelangi, Jalan Sri Pelangi 4, 80400 Johor Bahru', null, 'https://www.southernchildspecialistclinic.com.my/'],
+        'larkin' => ['Klinik Kesihatan Larkin', 'Primary care', 'Larkin', 'PTD 4999, Jalan Sentosa, Larkin, 80350 Johor Bahru', '07-2233249'],
+        'indah' => ['Klinik Kesihatan Bukit Indah', 'Primary care', 'Bukit Indah', 'PTD 89954, Jalan Indah 4/14, Taman Bukit Indah, 79100 Johor Bahru', '07-2441080'],
+        'kempas' => ['Klinik Kesihatan Kempas', 'Primary care', 'Kempas', 'JKR 6044, Jalan Persisiran Tanjung Tampoi, 81200 Johor Bahru', '07-2382060'],
+    ],
+    'directory' => 'https://jknjohor.moh.gov.my/jknj/klinik-kesihatan-daerah-johor-bahru/',
+];
