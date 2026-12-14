@@ -19,7 +19,7 @@
     $place=$share['clinic'];
     $revoked=isset($share['revoked']);
 @endphp
-<section class="mail">
+<section class="mail"><svg class="art" aria-hidden="true"><use href="{{ asset('navigator-assets/icons.svg') }}#letter"/></svg>
     <div class="spread">
         <small>{{ isset($share['sent'])?'Sent':'Consent recorded' }} {{ $share['at'] }} MYT</small>
         <span class="tag {{ $revoked?'archived':'' }}">{{ $revoked?'Revoked':(isset($share['sent'])?'Sent':'Consent only') }}</span>

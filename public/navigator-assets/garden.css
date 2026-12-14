@@ -1,0 +1,115 @@
+@media screen {
+    :root {
+        --ink:#103d32;
+        --green:#087557;
+        --muted:#45645d;
+        --edge:#c7e3d7;
+        --mint:#d7f3e5;
+        --paper:#fffcf4;
+    }
+    body {background:#ddf4eb}
+    aside {background:#104b40;border:0}
+    .brand,nav a,.back {color:#fffdf3}
+    aside small {color:#acdcca}
+    nav a:hover,.active,.back:hover {color:white;background:#23765f}
+    .active {box-shadow:inset 4px 0 #ffce52}
+    .count {background:#ffab78;color:#53240e}
+    .art {width:48px;height:48px;flex:none;stroke:none;fill:initial;filter:drop-shadow(0 3px 2px #184a3920)}
+    nav .art {width:27px;height:27px}
+    section,.card,#sent {background:var(--paper);box-shadow:0 4px 12px #11573e08}
+    button,.btn,.card,nav a {transition:background-color .18s,box-shadow .18s}
+    :focus-visible {outline:3px solid #247ba0;outline-offset:3px}
+    aside :focus-visible {outline-color:#ffe08c}
+    header {padding:16px 0;margin-bottom:20px}
+    header button,header select {padding:9px 12px;font-size:14px}
+    header .danger {background:transparent;border:1px solid #b98374}
+    header .danger:hover {background:#922f21}
+    .sim {font-size:14px;border:0;margin-bottom:4px}
+    .sim>div>div {display:flex;gap:5px 15px;flex-wrap:wrap}
+    .notice,.steady {background:#c4ebd9}
+    .hero {background:#bce9ce url(journey.png) right bottom / 49% auto no-repeat;min-height:310px}
+    .hero:before {display:none}
+    .hero small {background:#f3fff4;color:#095c43}
+    .hero small:before {content:"";display:inline-block;border-radius:50%;background:#159264;width:10px;height:10px;margin-right:7px}
+    .hero.guidance {background-color:#ffedaf;background-image:url(signpost.png)}
+    .guidance small {color:#734003;background:#fff9e8}
+    .guidance small:before {background:#efac0d}
+    .guidance .big {background:#105c4d}
+    .hero.high {background-color:#ffded1;background-image:url(clinic.png)}
+    .high small {background:#fff4ee;color:#942d22}
+    .high small:before {background:#cc392c}
+    .high .big {background:#ad3529}
+    .big:hover {background:#153d35}
+    .days span {background:#e1f1e9}
+    .days .miss {background:#ffdfcc}
+    .days .now:not(.done) {background:#ffda76;color:#513509;box-shadow:inset 0 0 0 2px #d89421}
+    .card:first-child {background:#c2ead9}
+    .card:last-child,.updates section:last-child,.summary-grid section:last-child {background:#fff1c8}
+    .card:hover {box-shadow:0 5px 0 #96ccba}
+    .card .art,.place>.art,.mail>.art,.question .art {float:left;margin-right:18px;width:68px;height:68px}
+    .question .art {float:right;margin:0 0 12px 14px;transform:rotate(6deg)}
+    .landscape {position:relative;isolation:isolate;height:0;pointer-events:none}
+    .landscape:before {content:"";position:absolute;inset:0 0 auto;height:106px;border-radius:20px;background:#bce9ce url(hills.svg) right bottom / auto 115% no-repeat}
+    .landscape .art {position:absolute;right:8%;top:9px;width:86px;height:86px;transform:rotate(-9deg)}
+    .landscape+*,.landscape+small+h1 {position:relative}
+    .landscape+.spread,.landscape+h1 {min-height:106px;padding:20px 25% 20px 26px;display:flex;align-items:center}
+    .landscape+small {display:block;padding:17px 0 4px 26px}
+    .landscape+small+h1 {padding:0 25% 0 26px;min-height:67px}
+    .landscape~h1,.landscape+.spread h1 {font-size:clamp(24px,2.4vw,34px)}
+    .landscape+.spread a,.landscape+.spread button {padding:8px 12px;border-radius:10px;background:var(--paper);color:var(--green)}
+    .pill,details[open],.mail .advice {background:#eaf6ee}
+    .pill:has(:checked) {background:#bdebd5;box-shadow:inset 0 0 0 1px var(--green)}
+    .question small {display:inline-block;background:#fff0be;border-radius:20px;padding:5px 12px;color:#704309}
+    .summary-grid,.updates {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:18px;align-items:start}
+    .report h2 {font-size:26px}
+    .totals {background:#d8f1df}
+    .category {display:block}
+    .track {margin:6px 0;background:#e6ede8;border-radius:12px}
+    .track i:nth-child(2),.key span:nth-child(2):before {background:#9982bd}
+    .place details {clear:both}
+    details[open] {padding:18px;border-radius:14px}
+    .place form>label {display:inline-block;margin:0 12px 6px 0}
+    input[type=file] {width:100%;border:2px dashed #81b8a2;padding:18px;margin-top:10px}
+    .mail .line,.mail .advice {clear:both}
+    .updates .line .art {float:left;width:32px;height:32px;margin-right:10px}
+    .updates .row {display:grid}
+    .updates input[type=checkbox] {width:20px;height:20px;vertical-align:middle}
+    @media (max-width:1120px) {
+        .summary-grid,.updates {grid-template-columns:1fr;gap:0}
+        .landscape+.spread {justify-content:center;flex-direction:column;align-items:start;gap:3px;padding-block:9px}
+    }
+    @media (max-width:900px) {
+        nav .art {width:22px;height:22px}
+        nav {justify-content:center}
+        nav a {flex:none}
+    }
+    @media (max-width:680px) {
+        aside {padding:10px}
+        .brand {margin-bottom:6px}
+        .brand svg {width:28px}
+        .back {top:1px}
+        nav a {padding:6px;font-size:12px}
+        nav .art {width:18px;height:18px}
+        .count {padding:0 5px}
+        .place,.mail,.report {overflow-wrap:anywhere}
+        header .row {gap:7px}
+        .hero {padding-bottom:clamp(175px,57vw,255px);background-size:min(88%,390px) auto}
+        .landscape:before {background-size:120px auto}
+        .landscape .art {width:55px;height:55px;top:15px;right:5%}
+        .landscape+.spread,.landscape+h1,.landscape+small,.landscape+small+h1 {padding-left:14px}
+        .landscape+small {font-size:10px}
+        .landscape+small+h1 {line-height:1.1}
+        .landscape+.spread a,.landscape+.spread button {font-size:13px;padding:4px 8px}
+        header button,header select {padding:7px;font-size:13px}
+        .card .art,.place>.art,.mail>.art,.question .art {width:44px;height:44px;margin-right:10px}
+        .sim .muted {font-size:12px}
+        .updates section+section,.summary-grid section+section {margin-top:0}
+        .pill {padding:8px}
+    }
+    @media (max-width:365px) {
+        .back {position:static;display:block;padding:6px;text-align:center}
+        .landscape+small+h1 {font-size:21px}
+    }
+}
+@media print {.art,.landscape {display:none}}
+@media (prefers-reduced-motion:reduce) {* {transition:none!important}}

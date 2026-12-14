@@ -2,7 +2,7 @@
 <p>Adam Tan · 24 months · Johor Bahru</p>
 <p class="steady">Simulated replies only. No clinician reviewed your files and no appointment has been booked.</p>
 @foreach($shares->whereNotNull('reply') as $share)
-<section class="mail" id="feedback-{{ $share['id'] }}">
+<section class="mail" id="feedback-{{ $share['id'] }}"><svg class="art" aria-hidden="true"><use href="{{ asset('navigator-assets/icons.svg') }}#feedback"/></svg>
     <small>Sample clinic reply · {{ $share['reply']['at'] }} MYT</small>
     <h3>{{ config('navigator.places.'.$share['clinic'].'.0') }}</h3>
     <p class="muted">Shared {{ $share['at'] }} MYT · {{ implode(' · ',array_merge($share['items'],isset($share['sample'])||($share['had_file']??false)?['Attachment']:[])) }}</p>
@@ -16,7 +16,7 @@
 @if($shares->whereNotNull('reply')->isEmpty())
 <h2>Example feedback</h2><p>These examples are separate from your submissions.</p>
 @foreach(config('navigator.feedback') as $reply)
-<section class="mail">
+<section class="mail"><svg class="art" aria-hidden="true"><use href="{{ asset('navigator-assets/icons.svg') }}#feedback"/></svg>
     <div class="spread"><small>{{ $reply['at'] }} MYT</small>
         <span class="tag {{ $reply['visit']?'pending':'' }}">{{ $reply['visit']?'Appointment recommended':'No extra appointment suggested' }}</span>
     </div>

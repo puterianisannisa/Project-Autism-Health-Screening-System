@@ -5,7 +5,7 @@
 <form method="post" action="{{ route('navigator.record',$edit) }}">@csrf
 @foreach($ids as $id)
 @php([$topic,$prompt]=config("navigator.questions.$id"))
-<section><small>{{ $loop->iteration }} · {{ $topic }} {{ in_array($id,$case->pending($edit))?'· Revisit':'' }}</small><h3>{{ $prompt }}</h3>
+<section class="question"><svg class="art" aria-hidden="true"><use href="{{ asset('navigator-assets/icons.svg') }}#{{ match($topic){'Play','Imitation'=>'blocks','Communication','Understanding'=>'feedback',default=>'child'} }}"/></svg><small>{{ $loop->iteration }} · {{ $topic }} {{ in_array($id,$case->pending($edit))?'· Revisit':'' }}</small><h3>{{ $prompt }}</h3>
 @foreach(['value'=>['Yes','No','No opportunity'],'confidence'=>['Low','Medium','High']] as $key=>$options)
 <fieldset><legend>{{ $key==='value'?'Your observation':'Confidence in your answer (skip if no opportunity)' }}</legend>
 @foreach($options as $option)
@@ -20,7 +20,7 @@
 <div class="spread"><h1>My journal</h1>@if($day)<button class="light" onclick="window.print()">Print summary</button>@endif</div>
 @if(!$day)<section><p>No journal started for this report.</p><a href="{{ $url('overview') }}">Review next steps →</a></section>
 @else
-@include('navigator.summary')
+<div class="summary-grid">@include('navigator.summary')</div>
 <div class="row actions">
 @if(!$finished&&!$today)<a class="btn" href="{{ $url('check-in') }}">Start today’s check-in →</a>@endif
 <a href="#responses">Review responses ↓</a>

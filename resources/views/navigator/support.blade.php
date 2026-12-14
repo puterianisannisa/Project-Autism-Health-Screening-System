@@ -14,7 +14,7 @@ $saved=$case->saved[$id]??null;
 @endphp
 @continue((request('saved')&&!$saved)||!str_contains(strtolower($name.' '.$address),strtolower(trim(request()->string('q'))))||!in_array(request('type'),[null,'All services',$type]))
 @php($matches++)
-<section><small>{{ $type }} · {{ $area }}</small><h3>{{ $name }}</h3><p>{{ $address }}</p>
+<section class="place"><svg class="art" aria-hidden="true"><use href="{{ asset('navigator-assets/icons.svg') }}#clinic"/></svg><small>{{ $type }} · {{ $area }}</small><h3>{{ $name }}</h3><p>{{ $address }}</p>
 <div class="row"><a class="btn" target="_blank" rel="noreferrer" href="https://www.google.com/maps/dir/?api=1&destination={{ rawurlencode($address.', Malaysia') }}">Directions ↗</a>
 @if($phone)<a href="tel:{{ $phone }}">Call {{ $phone }}</a>@endif
 <a target="_blank" rel="noreferrer" href="{{ $place[5]??config('navigator.directory') }}">{{ $phone?'Official listing':'Contact & WhatsApp' }} ↗</a>
