@@ -1,0 +1,28 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('report_notifications', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('report_id')->nullable()->constrained('reports')->nullOnDelete();
+            $table->unsignedBigInteger('child_id')->index();
+            $table->string('type', 40)->default('report_updated');
+            $table->string('title');
+            $table->text('message');
+            $table->boolean('is_read')->default(false)->index();
+            $table->timestamp('read_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('report_notifications');
+    }
+};
