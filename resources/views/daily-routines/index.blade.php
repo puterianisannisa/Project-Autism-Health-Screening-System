@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Routine · Smart Navigator</title>
+    <title>My Routines · Smart Navigator</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -81,33 +81,6 @@
                         <span>My journal</span>
                     </a>
 
-                    <a href="{{ url('/#support') }}"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-50/90 hover:bg-white/10 transition">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
-                        </svg>
-                        <span>Find support</span>
-                    </a>
-
-                    <a href="{{ url('/#history') }}"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-50/90 hover:bg-white/10 transition">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <circle cx="18" cy="5" r="3"></circle>
-                            <circle cx="6" cy="12" r="3"></circle>
-                            <circle cx="18" cy="19" r="3"></circle>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"></path>
-                        </svg>
-                        <span>Sharing history</span>
-                    </a>
-
-                    <a href="{{ url('/#feedback') }}"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-50/90 hover:bg-white/10 transition">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
-                        </svg>
-                        <span>Feedback</span>
-                    </a>
-
                     @php $totalAlerts = count($beforeDueAlerts) + count($overdueAlerts); @endphp
                     <a href="#routine-alerts"
                        class="flex items-center justify-between px-3 py-2.5 rounded-xl text-emerald-50/90 hover:bg-white/10 transition">
@@ -154,7 +127,7 @@
                 <div class="flex items-center gap-2.5">
                     <a href="{{ route('daily-routines.index') }}"
                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
-                        <span>↻ Refresh checklist</span>
+                        <span>↻ Refresh routines</span>
                     </a>
                     <a href="{{ route('daily-routines.create') }}"
                        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-forest text-white text-xs font-semibold hover:bg-forest-dark transition shadow-sm">
@@ -168,9 +141,9 @@
                 {{-- Page Title Row --}}
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Daily routine &amp; checklist</h1>
+                        <h1 class="text-2xl font-bold tracking-tight text-slate-900">My Routines</h1>
                         <p class="text-sm text-slate-600 mt-0.5">
-                            Gentle daily structure, checklist tracking, and timely reminders for your child’s routine.
+                            View your list of routines for the day, check off completed tasks, and keep reminders on track.
                         </p>
                     </div>
                     <a href="{{ route('daily-routines.create') }}"
@@ -250,7 +223,7 @@
                     </div>
                 </div>
 
-                {{-- Checklist Card --}}
+                {{-- My Routines List Card --}}
                 @php
                     $completedCount = $routines->where('is_completed', true)->count();
                     $totalCount = $routines->count();
@@ -258,7 +231,7 @@
                 <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                     <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-lg font-bold text-slate-900">Today’s routine checklist</h2>
+                            <h2 class="text-lg font-bold text-slate-900">My Routines</h2>
                             <p class="text-xs text-slate-500 mt-0.5">
                                 {{ $completedCount }} of {{ $totalCount }} routines completed today
                             </p>
@@ -340,10 +313,10 @@
                             </div>
                         @empty
                             <div class="p-10 text-center space-y-3">
-                                <p class="text-sm font-medium text-slate-600">No daily routines configured yet.</p>
+                                <p class="text-sm font-medium text-slate-600">No routines in My Routines yet.</p>
                                 <a href="{{ route('daily-routines.create') }}"
                                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-dark transition">
-                                    + Create your first routine
+                                    + Add your first routine
                                 </a>
                             </div>
                         @endforelse
