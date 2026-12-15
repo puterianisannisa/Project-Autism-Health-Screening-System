@@ -13,7 +13,7 @@
     <div>
         <h1>Reporting &amp; Analytics</h1>
         <p class="lead">
-            Compile M-CHAT-R screening results, daily routine logs, and child situation notes into shareable reports for {{ $activeChild['name'] }}.
+            Compile M-CHAT-R screening results, daily routine logs, and child situation notes into structured reports for {{ $activeChild->full_name }}.
         </p>
     </div>
     <div class="actions-row">
@@ -22,32 +22,18 @@
     </div>
 </div>
 
-{{-- Module-to-Module Flow Indicator --}}
 <section id="module-flow" class="flow-strip" aria-label="AutisLab module flow">
-    <span class="flow-step">
-        1. Profile
-        <small>({{ ($moduleLinks['profile']['connected'] ?? false) ? 'Live' : 'Demo Child' }})</small>
-    </span>
+    <span class="flow-step">1. Profile</span>
     <span class="flow-arrow" aria-hidden="true">&rarr;</span>
-    <span class="flow-step">
-        2. Screening
-        <small>({{ count($screenings) }} result{{ count($screenings) === 1 ? '' : 's' }})</small>
-    </span>
+    <span class="flow-step">2. Screening ({{ $screenings->count() }})</span>
     <span class="flow-arrow" aria-hidden="true">+</span>
-    <span class="flow-step">
-        4. Daily Routine
-        <small>({{ count($routines) }} log{{ count($routines) === 1 ? '' : 's' }})</small>
-    </span>
+    <span class="flow-step">4. Daily Routine ({{ $routines->count() }})</span>
     <span class="flow-arrow" aria-hidden="true">&rarr;</span>
     <span class="flow-step current" aria-current="step">3. Reporting &amp; Analytics</span>
     <span class="flow-arrow" aria-hidden="true">&rarr;</span>
-    <span class="flow-step">
-        5. Next-Step Navigator
-        <small>({{ $activeRiskLevel === 'Low' ? 'Low Path' : 'Mod/High Path' }})</small>
-    </span>
+    <span class="flow-step">5. Next-Step Navigator ({{ $activeRiskLevel === 'Low' ? 'Low Path' : 'Mod/High Path' }})</span>
 </section>
 
-{{-- Hero Status & Next-Step Handoff Card --}}
 <section class="hero-card {{ $riskTone }}" aria-labelledby="active-pathway-heading">
     <div>
         <span class="risk-pill {{ $riskClass }}">
@@ -83,18 +69,17 @@
             @if($latestReport)
                 Saved in database on {{ $latestReport->report_date->format('d M Y') }} ({{ $latestReport->status }}).
             @else
-                No report saved yet for {{ $activeChild['name'] }}. Build a report to persist risk routing for Module 5.
+                No report saved yet for {{ $activeChild->full_name }}. Build a report to persist risk routing for Module 5.
             @endif
         </p>
     </div>
 </section>
 
-{{-- KPI Summary Cards --}}
 <section class="kpi-grid" aria-label="Reporting summary metrics">
     <div class="kpi-card">
         <div class="kpi-label">Saved Reports</div>
-        <div class="kpi-value">{{ $reports->count() }}</div>
-        <div class="muted">For {{ $activeChild['name'] }}</div>
+        <div class="kpi-value">{{ $reports->total() }}</div>
+        <div class="muted">For {{ $activeChild->full_name }}</div>
     </div>
 
     <div class="kpi-card sage">
@@ -126,19 +111,18 @@
     </div>
 </section>
 
-{{-- Saved Reports Table (Full CRUD) --}}
 <section class="card" aria-labelledby="saved-reports-heading">
     <div class="page-header" style="margin-bottom: 14px;">
         <div>
-            <h2 id="saved-reports-heading">Saved Reports ({{ $activeChild['name'] }})</h2>
-            <p class="muted" style="margin: 0;">Create, inspect, edit (triggers parent alert), or delete compiled reports.</p>
+            <h2 id="saved-reports-heading">Saved Reports ({{ $activeChild->full_name }})</h2>
+            <p class="muted" style="margin: 0;">Create, read, update (triggers parent alert), or delete compiled reports.</p>
         </div>
         <a href="{{ route('reporting.create') }}" class="btn btn-primary btn-sm">+ Create Report</a>
     </div>
 
     @if($reports->isEmpty())
         <div class="empty-state">
-            <h3>No reports compiled yet for {{ $activeChild['name'] }}</h3>
+            <h3>No reports compiled yet for {{ $activeChild->full_name }}</h3>
             <p>
                 Select one or more M-CHAT-R screening results and daily routine logs, add notes explaining your child's situation, and save your first report.
             </p>
@@ -151,7 +135,7 @@
                     <tr>
                         <th scope="col">Report Title</th>
                         <th scope="col">Date</th>
-                        <th scope="col">Included Data</th>
+                        <th scope="col">Included Records</th>
                         <th scope="col">Risk Tier &amp; Next Step</th>
                         <th scope="col">Status</th>
                         <th scope="col">Actions</th>
@@ -159,11 +143,7 @@
                 </thead>
                 <tbody>
                     @foreach($reports as $report)
-                        @php
-                            $rowRiskClass = strtolower($report->risk_level);
-                            $screeningCount = count($report->screening_snapshots ?? []);
-                            $routineCount = count($report->routine_snapshots ?? []);
-                        @endphp
+                        @php $rowRiskClass = strtolower($report->risk_level); @endphp
                         <tr>
                             <th scope="row">
                                 <a href="{{ route('reporting.show', $report) }}">{{ $report->title }}</a>
@@ -172,9 +152,9 @@
                                 </div>
                             </th>
                             <td data-label="Date">{{ $report->report_date->format('d M Y') }}</td>
-                            <td data-label="Included Data">
-                                <div>{{ $screeningCount }} screening{{ $screeningCount === 1 ? '' : 's' }}</div>
-                                <div class="muted">{{ $routineCount }} routine log{{ $routineCount === 1 ? '' : 's' }}</div>
+                            <td data-label="Included Records">
+                                <div>{{ $report->screenings_count }} screening{{ $report->screenings_count === 1 ? '' : 's' }}</div>
+                                <div class="muted">{{ $report->routines_count }} routine log{{ $report->routines_count === 1 ? '' : 's' }}</div>
                             </td>
                             <td data-label="Risk & Next Step">
                                 <span class="risk-pill {{ $rowRiskClass }}">
@@ -193,13 +173,11 @@
                                 <div class="actions-row" style="gap: 6px;">
                                     <a href="{{ route('reporting.show', $report) }}" class="btn btn-secondary btn-sm">View</a>
                                     <a href="{{ route('reporting.edit', $report) }}" class="btn btn-ghost btn-sm">Edit</a>
-                                    <button
-                                        type="button"
-                                        class="btn btn-danger btn-sm"
-                                        data-delete-action="{{ route('reporting.destroy', $report) }}"
-                                        data-delete-label="&ldquo;{{ $report->title }}&rdquo;">
-                                        Delete
-                                    </button>
+                                    <form method="POST" action="{{ route('reporting.destroy', $report) }}" class="inline-form">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>
@@ -207,41 +185,56 @@
                 </tbody>
             </table>
         </div>
+
+        @if($reports->hasPages())
+            <nav class="pagination-bar" aria-label="Reports pagination">
+                <span class="muted">Page {{ $reports->currentPage() }} of {{ $reports->lastPage() }}</span>
+                <div class="actions-row">
+                    @if($reports->previousPageUrl())
+                        <a href="{{ $reports->previousPageUrl() }}" class="btn btn-secondary btn-sm">&larr; Previous</a>
+                    @endif
+                    @if($reports->nextPageUrl())
+                        <a href="{{ $reports->nextPageUrl() }}" class="btn btn-secondary btn-sm">Next &rarr;</a>
+                    @endif
+                </div>
+            </nav>
+        @endif
     @endif
 </section>
 
-{{-- Bottom Two-Column Shortcut Cards: Recent Alerts & Available Source Logs --}}
 <div class="two-col-grid">
     <section class="card card-sage" aria-labelledby="source-data-heading">
         <h2 id="source-data-heading">Available Module Inputs</h2>
         <p class="muted" style="margin-top: 0;">
-            Data ready to be selected when building a report for {{ $activeChild['name'] }}:
+            Relational records ready to attach when building a report for {{ $activeChild->full_name }}:
         </p>
         <ul style="padding-left: 18px; margin: 10px 0 16px;">
-            <li><strong>{{ count($screenings) }} M-CHAT-R screening result(s)</strong> (from Screening Module)</li>
-            <li><strong>{{ count($routines) }} daily routine log(s)</strong> (from Daily Routine Module, {{ $routineRate }}% completed)</li>
+            <li><strong>{{ $screenings->count() }} M-CHAT-R screening result(s)</strong> (from Screening Module)</li>
+            <li><strong>{{ $routines->count() }} daily routine log(s)</strong> (from Daily Routine Module, {{ $routineRate }}% completed)</li>
         </ul>
         <a href="{{ route('reporting.history') }}" class="btn btn-secondary btn-sm">Inspect Past Screenings &rarr;</a>
     </section>
 
     <section class="card card-peach" aria-labelledby="recent-alerts-heading">
         <h2 id="recent-alerts-heading">Recent Report Notifications</h2>
-        @if($recentNotifications->isEmpty())
+        @forelse($recentNotifications as $notif)
+            @if($loop->first)
+                <ul style="padding-left: 18px; margin: 10px 0 16px;">
+            @endif
+            <li style="margin-bottom: 6px;">
+                <strong>{{ $notif->title }}</strong>
+                @if(!$notif->is_read)
+                    <span class="status-chip missed" style="margin-left: 4px;">Unread</span>
+                @endif
+            </li>
+            @if($loop->last)
+                </ul>
+            @endif
+        @empty
             <p class="muted" style="margin: 4px 0 14px;">
                 No report notifications yet. Updating any saved report will automatically notify the parent here.
             </p>
-        @else
-            <ul style="padding-left: 18px; margin: 10px 0 16px;">
-                @foreach($recentNotifications as $notif)
-                    <li style="margin-bottom: 6px;">
-                        <strong>{{ $notif->title }}</strong>
-                        @if(!$notif->is_read)
-                            <span class="status-chip missed" style="margin-left: 4px;">Unread</span>
-                        @endif
-                    </li>
-                @endforeach
-            </ul>
-        @endif
+        @endforelse
         <a href="{{ route('reporting.notifications') }}" class="btn btn-secondary btn-sm">Manage Notifications &rarr;</a>
     </section>
 </div>

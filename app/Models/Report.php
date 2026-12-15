@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Report extends Model
@@ -19,17 +21,8 @@ class Report extends Model
     public const STATUSES = ['Draft', 'Finalized', 'Shared with Professional'];
 
     protected $fillable = [
-        'user_id',
-        'child_id',
-        'child_name',
-        'child_mykid',
-        'child_age_months',
         'title',
         'report_date',
-        'selected_screening_ids',
-        'selected_routine_ids',
-        'screening_snapshots',
-        'routine_snapshots',
         'risk_score',
         'risk_level',
         'confidence_level',
@@ -43,13 +36,28 @@ class Report extends Model
     {
         return [
             'report_date' => 'date',
-            'selected_screening_ids' => 'array',
-            'selected_routine_ids' => 'array',
-            'screening_snapshots' => 'array',
-            'routine_snapshots' => 'array',
             'risk_score' => 'integer',
-            'child_age_months' => 'integer',
         ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function child(): BelongsTo
+    {
+        return $this->belongsTo(ReportChild::class, 'child_id');
+    }
+
+    public function screenings(): BelongsToMany
+    {
+        return $this->belongsToMany(ReportScreening::class, 'report_screening');
+    }
+
+    public function routines(): BelongsToMany
+    {
+        return $this->belongsToMany(ReportRoutine::class, 'report_routine');
     }
 
     public function notifications(): HasMany
@@ -97,13 +105,13 @@ class Report extends Model
 
     public function routineCompletionRate(): ?int
     {
-        $logs = $this->routine_snapshots ?? [];
-        if (count($logs) === 0) {
+        $routines = $this->routines;
+        if ($routines->isEmpty()) {
             return null;
         }
 
-        $done = collect($logs)->where('status', 'Done')->count();
+        $done = $routines->where('status', 'Done')->count();
 
-        return (int) round(($done / count($logs)) * 100);
+        return (int) round(($done / $routines->count()) * 100);
     }
 }

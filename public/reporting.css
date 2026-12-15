@@ -1,16 +1,14 @@
 /* ==========================================================================
-   AutisLab — Module 3: Reporting & Analytics (Calm Parent Space Theme)
-   Tokens from reference/colour-palette.md aligned with Smart Navigator UI
+   AutisLab — Module 3: Reporting & Analytics (Plain CSS, Zero JS)
+   Matches Craftsman Journal plain CSS convention + AutisLab green palette
    ========================================================================== */
 
 :root {
-  /* Brand & Navigation */
   --brand-forest: #104E43;
   --brand-forest-dark: #083C2F;
   --brand-cta: #134F43;
   --brand-sage-active: #428E74;
 
-  /* Surfaces */
   --bg-canvas: #E7F6F1;
   --bg-topbar: #E3F2EB;
   --bg-hero-mint: #D3F1E7;
@@ -22,28 +20,23 @@
   --border-subtle: #C9E3DA;
   --border-input: #6D8F86;
 
-  /* Semantic Status & Risk */
   --status-low-fill: #539555;
   --status-low-dot: #3B9444;
   --status-low-bg: #E6FCF9;
   --status-mod-fill: #FCE484;
-  --status-mod-accent: #FED144;
   --status-mod-ink: #6B4706;
   --status-high-coral: #ED5C49;
   --status-high-bg: #FDECE9;
   --status-high-ink: #8E2417;
 
-  /* Text */
   --text-primary: #083C2F;
   --text-secondary: #3A5F55;
   --text-on-dark: #FFFFFF;
   --text-on-dark-muted: #B2E0D5;
 
-  /* Radii & Spacing */
   --radius-card: 16px;
   --radius-button: 10px;
   --radius-pill: 9999px;
-  --radius-tile: 8px;
   --sidebar-width: 256px;
 }
 
@@ -53,17 +46,12 @@
   box-sizing: border-box;
 }
 
-html {
-  font-size: 16px;
-}
-
 body {
   margin: 0;
   background: var(--bg-canvas);
   color: var(--text-primary);
-  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
 }
 
 a {
@@ -81,22 +69,11 @@ a:hover {
   outline-offset: 2px;
 }
 
-.visually-hidden {
-  position: absolute;
-  clip-path: inset(50%);
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
-  white-space: nowrap;
+.pre-wrap {
+  white-space: pre-wrap;
 }
 
-/* ==========================================================================
-   App Shell (Fixed Forest Sidebar + Mint Canvas + Topbar)
-   ========================================================================== */
-
+/* App Shell */
 .app-shell {
   min-height: 100vh;
   display: flex;
@@ -122,7 +99,6 @@ a:hover {
   gap: 11px;
   padding: 4px 10px;
   color: var(--text-on-dark);
-  text-decoration: none;
 }
 
 .brand-link:hover {
@@ -137,13 +113,13 @@ a:hover {
   color: var(--brand-forest-dark);
   display: inline-grid;
   place-items: center;
+  font-weight: 800;
   flex-shrink: 0;
 }
 
 .brand-title {
   font-size: 1.125rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
   display: block;
   line-height: 1.15;
 }
@@ -181,9 +157,7 @@ a:hover {
   color: #E3F6F1;
   font-size: 0.94rem;
   font-weight: 500;
-  text-decoration: none;
   min-height: 44px;
-  transition: background-color 0.15s ease;
 }
 
 .nav-item:hover {
@@ -196,17 +170,6 @@ a:hover {
   background: var(--brand-sage-active);
   color: var(--text-on-dark);
   font-weight: 700;
-}
-
-.nav-item svg {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.85;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .nav-badge {
@@ -281,10 +244,7 @@ a:hover {
   flex-direction: column;
 }
 
-/* ==========================================================================
-   Top Header Bar (Active Child Badge & Multi-Child Switcher)
-   ========================================================================== */
-
+/* Topbar */
 .topbar {
   background: var(--bg-topbar);
   border-bottom: 1px solid var(--border-subtle);
@@ -366,10 +326,7 @@ a:hover {
   padding: 26px 28px 48px;
 }
 
-/* ==========================================================================
-   Typography & Buttons
-   ========================================================================== */
-
+/* Headings & Buttons */
 .page-header {
   display: flex;
   align-items: flex-start;
@@ -392,7 +349,6 @@ h2 {
   margin: 0 0 8px;
   font-size: 1.25rem;
   font-weight: 700;
-  letter-spacing: -0.015em;
   color: var(--brand-forest-dark);
   line-height: 1.25;
 }
@@ -429,7 +385,6 @@ h3 {
   cursor: pointer;
   border: 1px solid transparent;
   text-decoration: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
 
 .btn:hover {
@@ -476,15 +431,6 @@ h3 {
   background: var(--status-high-bg);
 }
 
-.btn-danger-solid {
-  background: var(--status-high-coral);
-  color: #FFFFFF;
-}
-
-.btn-danger-solid:hover {
-  background: #D14736;
-}
-
 .btn-sm {
   min-height: 36px;
   padding: 6px 12px;
@@ -498,10 +444,12 @@ h3 {
   gap: 10px;
 }
 
-/* ==========================================================================
-   Module-to-Module Flow Strip (Presentation Clarity)
-   ========================================================================== */
+.inline-form {
+  display: inline-flex;
+  margin: 0;
+}
 
+/* Flow Strip */
 .flow-strip {
   display: flex;
   align-items: center;
@@ -534,13 +482,9 @@ h3 {
 .flow-arrow {
   color: var(--text-secondary);
   font-weight: 700;
-  font-size: 0.9rem;
 }
 
-/* ==========================================================================
-   Alerts & Flash Banners
-   ========================================================================== */
-
+/* Banners */
 .flash-banner {
   display: flex;
   align-items: center;
@@ -570,10 +514,7 @@ h3 {
   color: var(--status-mod-ink);
 }
 
-/* ==========================================================================
-   Cards, Hero Banner & Risk Badges
-   ========================================================================== */
-
+/* Cards & Risk Badges */
 .card {
   background: var(--surface-card-warm);
   border: 1px solid var(--border-subtle);
@@ -736,7 +677,6 @@ h3 {
   margin-bottom: 20px;
 }
 
-/* Progress Track */
 .progress-track {
   height: 12px;
   background: var(--surface-tile-muted);
@@ -759,12 +699,9 @@ h3 {
   background: var(--status-high-coral);
 }
 
-/* ==========================================================================
-   Responsive Data Table (modern-web-guidance: responsive-table)
-   ========================================================================== */
-
+/* Responsive Data Table */
 .table-wrapper {
-  overflow: auto;
+  overflow-x: auto;
   max-inline-size: 100%;
   container-type: inline-size;
   border-radius: 12px;
@@ -777,20 +714,6 @@ table.data-table {
   border-collapse: separate;
   border-spacing: 0;
   font-size: 0.92rem;
-}
-
-table.data-table caption {
-  text-align: start;
-  padding: 12px 16px 6px;
-  font-weight: 700;
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-}
-
-table.data-table thead {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
 }
 
 table.data-table thead th {
@@ -843,12 +766,7 @@ table.data-table tbody tr:last-child td {
     border-bottom: 2px solid var(--border-subtle);
   }
 
-  table.data-table tbody th {
-    padding: 4px 0 8px;
-    border-bottom: 0;
-    font-size: 1rem;
-  }
-
+  table.data-table tbody th,
   table.data-table tbody td {
     padding: 4px 0;
     border-bottom: 0;
@@ -861,10 +779,17 @@ table.data-table tbody tr:last-child td {
   }
 }
 
-/* ==========================================================================
-   Accessible Forms (modern-web-guidance: forms)
-   ========================================================================== */
+/* Pagination */
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
 
+/* Forms */
 .form-section {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
@@ -940,7 +865,7 @@ table.data-table tbody tr:last-child td {
   color: var(--status-high-ink);
 }
 
-/* Selectable Checkbox Cards for Screenings & Routines */
+/* Selectable Checkbox Cards */
 .choice-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -957,7 +882,6 @@ table.data-table tbody tr:last-child td {
   border: 1.5px solid var(--border-subtle);
   background: var(--surface-card-white);
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .choice-card:has(input:checked) {
@@ -972,7 +896,6 @@ table.data-table tbody tr:last-child td {
   margin-top: 2px;
   flex-shrink: 0;
   accent-color: var(--brand-cta);
-  cursor: pointer;
 }
 
 .choice-body {
@@ -996,7 +919,7 @@ table.data-table tbody tr:last-child td {
   color: var(--text-secondary);
 }
 
-/* Clinical Disclaimer Box */
+/* Disclaimer, Empty State, Notifications, Metadata, Filter */
 .disclaimer-box {
   background: #FFF7DE;
   border: 1.5px solid #E9CC6F;
@@ -1014,7 +937,6 @@ table.data-table tbody tr:last-child td {
   color: #462D03;
 }
 
-/* Empty State */
 .empty-state {
   text-align: center;
   padding: 36px 20px;
@@ -1023,17 +945,12 @@ table.data-table tbody tr:last-child td {
   border-radius: var(--radius-card);
 }
 
-.empty-state h3 {
-  margin-bottom: 6px;
-}
-
 .empty-state p {
   margin: 0 auto 16px;
   max-width: 460px;
   color: var(--text-secondary);
 }
 
-/* Notification List */
 .notification-list {
   display: flex;
   flex-direction: column;
@@ -1058,7 +975,6 @@ table.data-table tbody tr:last-child td {
   border-inline-start-color: var(--status-high-coral);
 }
 
-/* BPPOKU Metadata Grid */
 .meta-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1079,7 +995,6 @@ table.data-table tbody tr:last-child td {
   color: var(--brand-forest-dark);
 }
 
-/* Filter Bar (<search>) */
 .filter-bar {
   display: flex;
   align-items: flex-end;
@@ -1096,52 +1011,6 @@ table.data-table tbody tr:last-child td {
   margin-block-end: 0;
   flex: 1 1 200px;
 }
-
-/* ==========================================================================
-   Native Confirmation <dialog> (modern-web-guidance: dialog)
-   ========================================================================== */
-
-dialog.confirm-dialog {
-  width: min(92vw, 440px);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-card);
-  padding: 24px 26px;
-  background: var(--surface-card-white);
-  color: var(--text-primary);
-  box-shadow: 0 20px 45px rgba(8, 60, 47, 0.22);
-}
-
-dialog.confirm-dialog:modal {
-  overscroll-behavior: contain;
-}
-
-dialog.confirm-dialog::backdrop {
-  background: rgba(8, 60, 47, 0.45);
-  overflow: hidden;
-  overscroll-behavior: contain;
-}
-
-dialog.confirm-dialog h1 {
-  font-size: 1.25rem;
-  margin-bottom: 8px;
-}
-
-dialog.confirm-dialog p {
-  margin: 0 0 20px;
-  color: var(--text-secondary);
-  font-size: 0.94rem;
-}
-
-.dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-/* ==========================================================================
-   Responsive Breakpoints & Print View
-   ========================================================================== */
 
 @media (max-width: 980px) {
   .app-shell {
@@ -1177,10 +1046,7 @@ dialog.confirm-dialog p {
     grid-template-columns: 1fr;
   }
 
-  .kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
+  .kpi-grid,
   .meta-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1213,13 +1079,5 @@ dialog.confirm-dialog p {
 
   body {
     background: #FFFFFF;
-  }
-
-  .card,
-  .hero-card,
-  .risk-pill,
-  .disclaimer-box {
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
   }
 }

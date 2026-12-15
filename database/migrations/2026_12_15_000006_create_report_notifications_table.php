@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('report_notifications', function (Blueprint $table) {
             $table->id();
             $table->foreignId('report_id')->nullable()->constrained('reports')->nullOnDelete();
-            $table->unsignedBigInteger('child_id')->index();
+            $table->foreignId('child_id')->constrained('report_children')->cascadeOnDelete();
             $table->string('type', 40)->default('report_updated');
             $table->string('title');
             $table->text('message');

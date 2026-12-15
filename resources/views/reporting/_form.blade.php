@@ -1,17 +1,21 @@
 @php
     $isEdit = isset($report);
-    $selectedScreenings = collect(old('selected_screening_ids', $isEdit ? ($report->selected_screening_ids ?? []) : (isset($screenings[0]) ? [$screenings[0]['id']] : [])))
-        ->map(fn ($id) => (int) $id)
-        ->all();
-    $selectedRoutines = collect(old('selected_routine_ids', $isEdit ? ($report->selected_routine_ids ?? []) : array_map(fn ($r) => $r['id'], array_slice($routines, 0, 2))))
-        ->map(fn ($id) => (int) $id)
-        ->all();
+    $selectedScreenings = collect(old(
+        'screening_ids',
+        $isEdit ? $report->screenings->pluck('id')->all() : ($screenings->first() ? [$screenings->first()->id] : [])
+    ))->map(fn ($id) => (int) $id)->all();
+
+    $selectedRoutines = collect(old(
+        'routine_ids',
+        $isEdit ? $report->routines->pluck('id')->all() : $routines->take(2)->pluck('id')->all()
+    ))->map(fn ($id) => (int) $id)->all();
+
     $currentRiskOption = old('risk_level', $isEdit ? $report->risk_level : 'auto');
     $currentConfidence = old('confidence_level', $isEdit ? $report->confidence_level : 'High');
     $currentStatus = old('status', $isEdit ? $report->status : 'Finalized');
 @endphp
 
-<form id="report-builder-form" method="POST" action="{{ $formAction }}" aria-labelledby="form-heading">
+<form method="POST" action="{{ $formAction }}" aria-labelledby="form-heading">
     @csrf
     @if($isEdit)
         @method('PUT')
@@ -20,15 +24,14 @@
     @if($isEdit)
         <div class="flash-banner flash-info" role="note">
             <strong>Automatic Parent Alert:</strong>
-            <span>Saving changes to this report will automatically generate a <strong>Report Updated</strong> notification in the Notification Center.</span>
+            <span>Saving changes to this report will automatically create a <strong>Report Updated</strong> notification in the Notification Center.</span>
         </div>
     @endif
 
-    {{-- Section 1: Report Header --}}
     <fieldset class="form-section">
         <legend>1. Report Details &amp; Child Context</legend>
         <p class="muted" style="margin: 0 0 14px;">
-            Active Child: <strong>{{ $activeChild['name'] }}</strong> (MyKid {{ $activeChild['mykid'] }} · {{ $activeChild['age_months'] }} months)
+            Active Child: <strong>{{ $activeChild->full_name }}</strong> (MyKid {{ $activeChild->mykid_num }} · {{ $activeChild->age_months }} months)
         </p>
 
         <div class="form-grid">
@@ -63,12 +66,10 @@
         </div>
     </fieldset>
 
-    {{-- Section 2: Selectable Screening Results & Daily Routine Logs --}}
     <fieldset class="form-section">
         <legend>2. Select Screening Results &amp; Daily Routine Logs</legend>
         <p class="muted" style="margin: 0 0 8px;">
-            Choose at least one M-CHAT-R screening result or daily routine completion log to compile into this report.
-            <strong id="selection-live-count" aria-live="polite" style="color: var(--brand-forest-dark);"></strong>
+            Choose at least one M-CHAT-R screening result or daily routine completion log to attach via relational pivot tables.
         </p>
 
         @error('selection')
@@ -76,32 +77,29 @@
         @enderror
 
         <h3 style="margin-top: 14px;">M-CHAT-R Screening Results (Module 2)</h3>
-        @if(count($screenings) === 0)
-            <p class="muted">No screening results available yet for {{ $activeChild['name'] }}.</p>
+        @if($screenings->isEmpty())
+            <p class="muted">No screening results available yet for {{ $activeChild->full_name }}.</p>
         @else
             <div class="choice-grid">
                 @foreach($screenings as $screening)
-                    @php
-                        $sId = (int) $screening['id'];
-                        $sRiskClass = strtolower($screening['risk_level']);
-                    @endphp
-                    <label class="choice-card" for="screening-{{ $sId }}">
+                    @php $sRiskClass = strtolower($screening->risk_level); @endphp
+                    <label class="choice-card" for="screening-{{ $screening->id }}">
                         <input
                             type="checkbox"
-                            id="screening-{{ $sId }}"
-                            name="selected_screening_ids[]"
-                            value="{{ $sId }}"
-                            @checked(in_array($sId, $selectedScreenings, true))>
+                            id="screening-{{ $screening->id }}"
+                            name="screening_ids[]"
+                            value="{{ $screening->id }}"
+                            @checked(in_array($screening->id, $selectedScreenings, true))>
                         <span class="choice-body">
                             <span class="choice-title">
-                                <span>{{ \Carbon\Carbon::parse($screening['date'])->format('d M Y') }} · Score {{ $screening['score'] }}/20</span>
+                                <span>{{ $screening->screening_date->format('d M Y') }} · Score {{ $screening->score }}/20</span>
                                 <span class="risk-pill {{ $sRiskClass }}">
                                     <span class="dot" aria-hidden="true"></span>
-                                    {{ $screening['risk_level'] }}
+                                    {{ $screening->risk_level }}
                                 </span>
                             </span>
                             <span class="choice-desc">
-                                Confidence: <strong>{{ $screening['confidence_level'] }}</strong> · {{ $screening['summary'] }}
+                                Confidence: <strong>{{ $screening->confidence_level }}</strong> · {{ $screening->summary }}
                             </span>
                         </span>
                     </label>
@@ -110,31 +108,28 @@
         @endif
 
         <h3 style="margin-top: 22px;">Daily Routine Completion Logs (Module 4)</h3>
-        @if(count($routines) === 0)
-            <p class="muted">No daily routine logs available yet for {{ $activeChild['name'] }}.</p>
+        @if($routines->isEmpty())
+            <p class="muted">No daily routine logs available yet for {{ $activeChild->full_name }}.</p>
         @else
             <div class="choice-grid">
                 @foreach($routines as $routine)
-                    @php
-                        $rId = (int) $routine['id'];
-                        $rStatusClass = strtolower($routine['status']);
-                    @endphp
-                    <label class="choice-card" for="routine-{{ $rId }}">
+                    @php $rStatusClass = strtolower($routine->status); @endphp
+                    <label class="choice-card" for="routine-{{ $routine->id }}">
                         <input
                             type="checkbox"
-                            id="routine-{{ $rId }}"
-                            name="selected_routine_ids[]"
-                            value="{{ $rId }}"
-                            @checked(in_array($rId, $selectedRoutines, true))>
+                            id="routine-{{ $routine->id }}"
+                            name="routine_ids[]"
+                            value="{{ $routine->id }}"
+                            @checked(in_array($routine->id, $selectedRoutines, true))>
                         <span class="choice-body">
                             <span class="choice-title">
-                                <span>{{ $routine['title'] }}</span>
-                                <span class="status-chip {{ $rStatusClass }}">{{ $routine['status'] }}</span>
+                                <span>{{ $routine->title }}</span>
+                                <span class="status-chip {{ $rStatusClass }}">{{ $routine->status }}</span>
                             </span>
                             <span class="choice-desc">
-                                {{ $routine['category'] }} · {{ $routine['scheduled_time'] }} ({{ $routine['date'] }})
-                                @if(!empty($routine['notes']))
-                                    — {{ $routine['notes'] }}
+                                {{ $routine->category }} · {{ $routine->scheduled_time }} ({{ $routine->log_date->format('Y-m-d') }})
+                                @if($routine->notes)
+                                    — {{ $routine->notes }}
                                 @endif
                             </span>
                         </span>
@@ -144,7 +139,6 @@
         @endif
     </fieldset>
 
-    {{-- Section 3: Child Situation Notes & Risk Routing --}}
     <fieldset class="form-section">
         <legend>3. Child Situation Explanation &amp; Risk Routing</legend>
 

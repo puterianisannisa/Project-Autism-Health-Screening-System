@@ -11,8 +11,6 @@ class ReportNotification extends Model
     use HasFactory;
 
     protected $fillable = [
-        'report_id',
-        'child_id',
         'type',
         'title',
         'message',
@@ -31,5 +29,10 @@ class ReportNotification extends Model
     public function report(): BelongsTo
     {
         return $this->belongsTo(Report::class);
+    }
+
+    public function child(): BelongsTo
+    {
+        return $this->belongsTo(ReportChild::class, 'child_id');
     }
 }

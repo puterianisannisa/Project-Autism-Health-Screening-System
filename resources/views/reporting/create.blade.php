@@ -7,7 +7,7 @@
     <div>
         <h1 id="form-heading">Build New Report</h1>
         <p class="lead">
-            Select screening results and daily routine logs for {{ $activeChild['name'] }} and explain their current situation.
+            Select screening results and daily routine logs for {{ $activeChild->full_name }} and explain their current situation.
         </p>
     </div>
     <a href="{{ route('reporting.index') }}" class="btn btn-secondary">&larr; Back to Overview</a>
