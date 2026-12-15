@@ -1,0 +1,22 @@
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font-family: Nunito, sans-serif; background: #e9f6f0; color: #0f3d2e; }
+.app { display: flex; }
+aside { width: 230px; background: #14533c; color: #fff; padding: 24px 14px; display: flex; flex-direction: column; gap: 8px; }
+aside strong { font-size: 1.25rem; }
+aside a { color: #fff; text-decoration: none; padding: 12px; border-radius: 10px; }
+aside a.active { background: #3f8a6c; margin-top: 16px; }
+aside form { margin-top: auto; }
+main { flex: 1; padding: 28px; max-width: 760px; }
+.guest main { margin: auto; max-width: 420px; }
+header { margin-bottom: 20px; }
+.card { display: block; background: #fdfaf0; border-radius: 16px; padding: 22px; margin-bottom: 18px; }
+label { display: block; font-weight: 700; margin-bottom: 12px; }
+input, select { display: block; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid #a9cbbb; border-radius: 8px; font: inherit; }
+button { background: #0f4a35; color: #fff; border: 0; border-radius: 10px; padding: 11px 18px; font: inherit; font-weight: 800; cursor: pointer; }
+.switch { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.switch button { background: #fff; color: #0f4a35; border: 2px solid #0f4a35; }
+.switch button.on { background: #ffd96a; }
+summary { font-weight: 800; cursor: pointer; margin-bottom: 10px; }
+.ok, .error { padding: 12px; border-radius: 10px; background: #cdeedb; }
+.error { background: #fde0d6; color: #8a2a12; }
+@media (max-width: 700px) { .app { display: block; } aside { width: 100%; } main { padding: 16px; } }
