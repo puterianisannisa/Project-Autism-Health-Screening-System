@@ -12,7 +12,7 @@ class Report extends Model
 {
     use HasFactory;
 
-    public const CLINICAL_DISCLAIMER = 'Important Disclaimer: This report summarizes preliminary M-CHAT-R screening responses and parent-recorded daily routine logs for early support planning only. It is NOT a formal clinical diagnosis of Autism Spectrum Disorder (ASD). Please consult a qualified pediatrician, developmental specialist, or Ministry of Health (KKM) clinic for formal evaluation.';
+    public const CLINICAL_DISCLAIMER = 'This report summarizes preliminary M-CHAT-R screening and daily routine records. It is not a clinical diagnosis of autism. Consult a pediatrician or KKM clinic for a formal evaluation.';
 
     public const RISK_LEVELS = ['Low', 'Moderate', 'High'];
 
@@ -81,26 +81,26 @@ class Report extends Model
     public static function nextStepActionForRisk(string $riskLevel): string
     {
         return match ($riskLevel) {
-            'High' => 'Professional Documentation & Urgent Clinical/NGO Referral',
-            'Moderate' => 'Professional Documentation & Follow-Up Consultation',
-            default => 'Rescreening & Continuous Observation',
+            'High' => 'Clinical / NGO Referral',
+            'Moderate' => 'Follow-Up Consultation',
+            default => 'Rescreening & Observation',
         };
     }
 
     public static function nextStepGuidanceForRisk(string $riskLevel): string
     {
         return match ($riskLevel) {
-            'High' => 'Prompt developmental evaluation and early intervention support are recommended. Share this report and observation media with a verified NGO or KKM/specialist clinic via the Smart Next-Step Navigator.',
-            'Moderate' => 'A structured M-CHAT-R Follow-Up interview and professional review are recommended. Prepare documentation and connect with a verified clinic or NGO through the Smart Next-Step Navigator.',
-            default => 'Continue everyday developmental observation check-ins and schedule a follow-up M-CHAT-R rescreening. Escalate immediately if new concerns emerge.',
+            'High' => 'Book a developmental evaluation with a pediatrician, KKM clinic, or NGO. Share this report through Next-Step Navigator.',
+            'Moderate' => 'Schedule an M-CHAT-R follow-up review with a healthcare professional and share this report via Next-Step Navigator.',
+            default => 'Continue home observation and repeat screening on schedule. Consult a doctor if new concerns appear.',
         };
     }
 
     public static function navigatorPathwayForRisk(string $riskLevel): string
     {
         return $riskLevel === 'Low'
-            ? 'Low Risk Pathway — Continuous Observation & Rescreening'
-            : 'Moderate / High Risk Pathway — NGO/Clinic Directory & Consented Report Sharing';
+            ? 'Low Risk — Observation & Rescreening'
+            : 'Moderate / High Risk — Clinic & NGO Referral';
     }
 
     public function routineCompletionRate(): ?int

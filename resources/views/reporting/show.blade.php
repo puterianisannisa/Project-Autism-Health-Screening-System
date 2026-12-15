@@ -12,31 +12,27 @@
     $donutDash = $completionRate !== null ? round(($completionRate / 100) * $donutCirc, 1) : 0;
 @endphp
 
-{{-- Quiet top utility bar outside the document sheet --}}
 <div class="doc-top-bar no-print">
-    <a href="{{ route('reporting.index') }}" class="muted" style="font-weight: 600;">&larr; Back to Results Visualizer</a>
+    <a href="{{ route('reporting.index') }}" class="muted" style="font-weight: 600;">&larr; Overview</a>
     <div class="actions-row" style="gap: 6px;">
         <a href="{{ route('reporting.edit', $report) }}" class="btn btn-primary btn-sm">Edit Report</a>
-        <a href="{{ route('reporting.confirm-delete', $report) }}" class="btn btn-danger-text btn-sm">Delete Report</a>
+        <a href="{{ route('reporting.confirm-delete', $report) }}" class="btn btn-danger-text btn-sm">Delete</a>
     </div>
 </div>
 
-{{-- ONE Unified Editorial Visual Report Sheet --}}
 <article class="sheet sheet-accent-{{ $riskClass }}">
-    {{-- Band 1: Document Title & Compact BPPOKU Child Line --}}
     <header class="sheet-pad" style="padding-bottom: 22px;">
-        <span class="kicker">AutisLab Screening &amp; Care Summary · BPPOKU Bahagian A</span>
+        <span class="kicker">Screening Report · BPPOKU Bahagian A</span>
         <h1>{{ $report->title }}</h1>
         <div class="doc-header-meta">
-            <span>Child: <strong>{{ $report->child->full_name }}</strong> ({{ $report->child->age_months }} months)</span>
+            <span>Child: <strong>{{ $report->child->full_name }}</strong> ({{ $report->child->age_months }}m)</span>
             <span>MyKid: <strong>{{ $report->child->mykid_num }}</strong></span>
             <span>Guardian: <strong>{{ $report->child->guardian_relationship }}</strong></span>
-            <span>Date: <strong>{{ $report->report_date->format('d F Y') }}</strong></span>
+            <span>Date: <strong>{{ $report->report_date->format('d M Y') }}</strong></span>
             <span>Status: <strong>{{ $report->status }}</strong></span>
         </div>
     </header>
 
-    {{-- Band 2: Focal Visual Verdict + Pure SVG Risk Gauge --}}
     <section class="sheet-band sheet-band-subtle" aria-labelledby="risk-outcome-heading">
         <div class="focal-stage">
             <div>
@@ -45,26 +41,21 @@
                         <span class="dot" aria-hidden="true"></span>
                         {{ strtoupper($report->risk_level) }} RISK
                         @if($report->risk_score !== null)
-                            · M-CHAT-R {{ $report->risk_score }}/20
+                            · {{ $report->risk_score }}/20
                         @endif
                     </span>
                     <span>Confidence: {{ $report->confidence_level }}</span>
                 </div>
 
                 <h2 id="risk-outcome-heading" style="font-size: 1.48rem;">
-                    Recommended Next Step: {{ $report->next_step_action }}
+                    Next Step: {{ $report->next_step_action }}
                 </h2>
 
-                <p class="secondary" style="margin: 8px 0 0; max-width: 58ch;">
+                <p class="secondary" style="margin: 8px 0 16px; max-width: 58ch;">
                     {{ \App\Models\Report::nextStepGuidanceForRisk($report->risk_level) }}
                 </p>
 
-                <div class="focal-next {{ $riskClass }}" style="margin-bottom: 16px;">
-                    <strong>Next-Step Navigator Pathway (Saved in Database)</strong>
-                    <p>{{ \App\Models\Report::navigatorPathwayForRisk($report->risk_level) }}</p>
-                </div>
-
-                <a href="{{ $navigatorUrl }}" class="btn btn-primary btn-sm no-print">Continue to Next-Step Navigator &rarr;</a>
+                <a href="{{ $navigatorUrl }}" class="btn btn-primary btn-sm no-print">Open Next-Step Navigator &rarr;</a>
             </div>
 
             @include('reporting._risk_gauge', [
@@ -75,30 +66,23 @@
         </div>
     </section>
 
-    {{-- Band 3: Parent's Situation Explanation --}}
     <section class="sheet-band" aria-labelledby="situation-heading">
-        <span class="kicker">In the Parent's Words</span>
-        <h2 id="situation-heading">Child Situation Explanation</h2>
+        <h2 id="situation-heading">Parent Notes</h2>
         <p class="narrative-block pre-wrap">{{ $report->child_situation_notes }}</p>
 
         @if($report->reviewer_notes)
-            <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #EBF3F0;">
-                <span class="kicker">Professional Guidance</span>
-                <h3>Reviewer Recommendation Notes</h3>
+            <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid #EBF3F0;">
+                <h3>Reviewer Notes</h3>
                 <p class="secondary pre-wrap" style="margin: 6px 0 0; max-width: 72ch;">{{ $report->reviewer_notes }}</p>
             </div>
         @endif
     </section>
 
-    {{-- Band 4: Attached Screenings & Attached Daily Routines --}}
-    <section class="sheet-band" style="padding: 0;" aria-label="Attached screening and routine evidence">
+    <section class="sheet-band" style="padding: 0;" aria-label="Included screening and routine records">
         <div class="split-2">
             <div class="split-pane">
                 <div class="pane-head">
-                    <div>
-                        <span class="kicker">Screening Evidence</span>
-                        <h2>M-CHAT-R Results ({{ $report->screenings->count() }})</h2>
-                    </div>
+                    <h2>M-CHAT-R Results ({{ $report->screenings->count() }})</h2>
                 </div>
 
                 @forelse($report->screenings as $screening)
@@ -108,7 +92,7 @@
                     @endphp
                     <div class="screening-line">
                         <div class="pane-head" style="margin-bottom: 4px;">
-                            <strong style="font-size: 0.92rem;">{{ $screening->screening_date->format('d F Y') }}</strong>
+                            <strong style="font-size: 0.92rem;">{{ $screening->screening_date->format('d M Y') }}</strong>
                             <span class="signal {{ $sRisk }}" style="font-size: 0.82rem;">
                                 <span class="dot" aria-hidden="true"></span>
                                 {{ $screening->risk_level }} · {{ $screening->score }}/20
@@ -120,26 +104,23 @@
                         <p class="muted" style="margin: 4px 0 0;">{{ $screening->summary }}</p>
                     </div>
                 @empty
-                    <p class="muted">No M-CHAT-R screening results attached to this report.</p>
+                    <p class="muted">No screening results included.</p>
                 @endforelse
             </div>
 
             <div class="split-pane">
                 <div class="pane-head">
-                    <div>
-                        <span class="kicker">Daily Context</span>
-                        <h2>Daily Routines ({{ $report->routines->count() }})</h2>
-                    </div>
+                    <h2>Daily Routines ({{ $report->routines->count() }})</h2>
                     @if($completionRate !== null)
-                        <span class="muted num">{{ $completionRate }}% completed</span>
+                        <span class="muted num">{{ $completionRate }}% done</span>
                     @endif
                 </div>
 
                 @if($report->routines->isEmpty())
-                    <p class="muted">No daily routine logs attached to this report.</p>
+                    <p class="muted">No routine logs included.</p>
                 @else
                     <div class="donut-split">
-                        <svg width="122" height="122" viewBox="0 0 122 122" role="img" aria-label="Attached routine completion {{ $completionRate ?? 0 }} percent">
+                        <svg width="122" height="122" viewBox="0 0 122 122" role="img" aria-label="Routine completion {{ $completionRate ?? 0 }} percent">
                             <circle cx="61" cy="61" r="48" fill="none" stroke="#E2EFEA" stroke-width="11"/>
                             <circle cx="61" cy="61" r="48" fill="none" stroke="#2F8546" stroke-width="11"
                                     stroke-linecap="round"
@@ -155,7 +136,7 @@
                                 <li class="flat-row">
                                     <div>
                                         <div style="font-weight: 600; font-size: 0.88rem; color: var(--ink);">{{ $routine->title }}</div>
-                                        <div class="muted" style="font-size: 0.78rem;">{{ $routine->category }} · {{ $routine->scheduled_time }} ({{ $routine->log_date->format('Y-m-d') }})</div>
+                                        <div class="muted" style="font-size: 0.78rem;">{{ $routine->category }} · {{ $routine->scheduled_time }}</div>
                                     </div>
                                     <span class="signal {{ $rStatus }}" style="font-size: 0.78rem;">
                                         <span class="dot" aria-hidden="true"></span>
@@ -170,42 +151,34 @@
         </div>
     </section>
 
-    {{-- Band 5: Clearly Visible Mandatory Clinical Disclaimer --}}
-    <footer class="sheet-band" aria-label="Clinical non-diagnosis disclaimer">
+    <footer class="sheet-band" aria-label="Medical disclaimer">
         <div class="disclaimer-bar" style="margin-top: 0;">
-            <strong>Mandatory Clinical Disclaimer (Not a Formal ASD Diagnosis):</strong>
-            {{ \App\Models\Report::CLINICAL_DISCLAIMER }}
+            <strong>Not a Medical Diagnosis:</strong> {{ \App\Models\Report::CLINICAL_DISCLAIMER }}
         </div>
     </footer>
 </article>
 
-{{-- Update Trail Below the Document --}}
-<section class="no-print" aria-labelledby="report-notifs-heading">
-    <div class="section-head" style="margin-top: 8px;">
-        <div>
-            <span class="kicker">Update Trail</span>
-            <h2 id="report-notifs-heading">Notifications Triggered by This Report</h2>
+@if($report->notifications->isNotEmpty())
+    <section class="no-print" aria-labelledby="report-notifs-heading">
+        <div class="section-head" style="margin-top: 8px;">
+            <h2 id="report-notifs-heading">Report Updates</h2>
+            <a href="{{ route('reporting.notifications') }}" style="font-size: 0.86rem;">All notifications &rarr;</a>
         </div>
-        <a href="{{ route('reporting.notifications') }}" style="font-size: 0.86rem;">Open Notification Center &rarr;</a>
-    </div>
 
-    <div class="sheet">
-        @forelse($report->notifications as $notif)
-            <div @class(['notif-row', 'unread' => !$notif->is_read])>
-                <div>
-                    <strong>{{ $notif->title }}</strong>
-                    <p class="muted" style="margin: 3px 0 0;">{{ $notif->message }}</p>
+        <div class="sheet">
+            @foreach($report->notifications as $notif)
+                <div @class(['notif-row', 'unread' => !$notif->is_read])>
+                    <div>
+                        <strong>{{ $notif->title }}</strong>
+                        <p class="muted" style="margin: 3px 0 0;">{{ $notif->message }}</p>
+                    </div>
+                    <span class="signal {{ $notif->is_read ? 'done' : 'high' }}" style="font-size: 0.8rem;">
+                        <span class="dot" aria-hidden="true"></span>
+                        {{ $notif->is_read ? 'Read' : 'Unread' }}
+                    </span>
                 </div>
-                <span class="signal {{ $notif->is_read ? 'done' : 'high' }}" style="font-size: 0.8rem;">
-                    <span class="dot" aria-hidden="true"></span>
-                    {{ $notif->is_read ? 'Read' : 'Unread' }}
-                </span>
-            </div>
-        @empty
-            <div style="padding: 18px 26px;">
-                <p class="muted" style="margin: 0;">No update alerts yet. Editing and saving this report automatically sends a <strong>Report Updated</strong> notification to the parent.</p>
-            </div>
-        @endforelse
-    </div>
-</section>
+            @endforeach
+        </div>
+    </section>
+@endif
 @endsection

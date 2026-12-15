@@ -162,25 +162,25 @@ class ReportWriter
 
         $changeParts = [];
         if ($previousRisk !== $report->risk_level) {
-            $changeParts[] = "risk tier updated from {$previousRisk} to {$report->risk_level}";
+            $changeParts[] = "Risk changed from {$previousRisk} to {$report->risk_level}";
         }
         if ($previousStatus !== $report->status) {
-            $changeParts[] = "status changed to {$report->status}";
+            $changeParts[] = "Status set to {$report->status}";
         }
         if (! empty($report->reviewer_notes)) {
-            $changeParts[] = 'professional/reviewer notes included';
+            $changeParts[] = 'Reviewer notes added';
         }
 
         $changeSummary = $changeParts !== []
-            ? implode('; ', $changeParts).'. '
-            : 'Report details, selected logs, or child situation notes were revised. ';
+            ? implode('. ', $changeParts).'. '
+            : 'Report details were updated. ';
 
         $notification = new ReportNotification([
             'type' => $escalated ? 'pathway_escalated' : 'report_updated',
             'title' => $escalated
-                ? "Pathway Escalated: {$report->title}"
+                ? "Risk Escalated: {$report->title}"
                 : "Report Updated: {$report->title}",
-            'message' => "{$changeSummary}Active next step for {$child->full_name}: {$report->next_step_action}.",
+            'message' => "{$changeSummary}Next step for {$child->full_name}: {$report->next_step_action}.",
             'is_read' => false,
         ]);
         $notification->report()->associate($report);

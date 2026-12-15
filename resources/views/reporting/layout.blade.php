@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Visual Results & Reports') · AutisLab Parent Space</title>
+    <title>@yield('title', 'Reports & Results') · AutisLab</title>
     <link rel="stylesheet" href="{{ asset('reporting.css') }}">
 </head>
 <body>
@@ -30,17 +30,17 @@
             </span>
             <span>
                 <span class="brand-title">AutisLab</span>
-                <span class="brand-sub">Parent Space · Insights</span>
+                <span class="brand-sub">Reporting</span>
             </span>
         </a>
 
-        <div class="sidebar-section-label">Reporting &amp; Insights</div>
+        <div class="sidebar-section-label">Reporting</div>
         <nav class="sidebar-nav" aria-label="Reporting pages">
             <a href="{{ route('reporting.index') }}"
                @class(['nav-item', 'active' => request()->routeIs('reporting.index', 'reporting.show')])
                @if(request()->routeIs('reporting.index')) aria-current="page" @endif>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12 17 9"/><path d="M12 7v5"/></svg>
-                <span>Results Visualizer</span>
+                <span>Overview</span>
             </a>
 
             <a href="{{ route('reporting.create') }}"
@@ -54,7 +54,7 @@
                @class(['nav-item', 'active' => request()->routeIs('reporting.history')])
                @if(request()->routeIs('reporting.history')) aria-current="page" @endif>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
-                <span>Screening History</span>
+                <span>History</span>
             </a>
 
             <a href="{{ route('reporting.notifications') }}"
@@ -70,18 +70,16 @@
 
         <hr class="sidebar-divider">
 
-        <div class="sidebar-section-label">Care Journey</div>
+        <div class="sidebar-section-label">Modules</div>
         <div class="module-pill-list">
             @foreach(($moduleLinks ?? []) as $mod)
                 @if(!empty($mod['url']))
                     <a class="module-link" href="{{ $mod['url'] }}">
                         <span>{{ $mod['label'] }}</span>
-                        <span class="module-tag live">Live</span>
                     </a>
                 @else
                     <a class="module-link" href="{{ route('reporting.index') }}#care-journey">
                         <span>{{ $mod['label'] }}</span>
-                        <span class="module-tag">Module</span>
                     </a>
                 @endif
             @endforeach
@@ -89,7 +87,7 @@
 
         <div class="sidebar-footer">
             <a class="nav-item" href="{{ url('/') }}">
-                <span>&larr; System Home</span>
+                <span>&larr; Home</span>
             </a>
         </div>
     </aside>
@@ -107,17 +105,17 @@
                     </div>
                 @else
                     <div>
-                        <div class="child-name">AutisLab Insights</div>
-                        <div class="child-meta">No child records loaded yet</div>
+                        <div class="child-name">AutisLab</div>
+                        <div class="child-meta">No child profile selected</div>
                     </div>
                 @endif
             </div>
 
             <div class="topbar-controls">
                 @if(isset($children) && $children->count() > 1 && $activeChild)
-                    <form method="POST" action="{{ route('reporting.switch-child') }}" class="switcher-form" aria-label="Switch active child">
+                    <form method="POST" action="{{ route('reporting.switch-child') }}" class="switcher-form" aria-label="Switch child">
                         @csrf
-                        <label for="active-child-select">Choose Child</label>
+                        <label for="active-child-select">Child</label>
                         <select id="active-child-select" name="child_id">
                             @foreach($children as $child)
                                 <option value="{{ $child->id }}" @selected($child->id === $activeChild->id)>
@@ -129,7 +127,7 @@
                     </form>
                 @endif
 
-                <form method="POST" action="{{ route('reporting.demo-reset') }}" aria-label="Reset sample presentation data">
+                <form method="POST" action="{{ route('reporting.demo-reset') }}" aria-label="Reset demo data">
                     @csrf
                     <button type="submit" class="btn btn-text btn-sm">Reset Demo</button>
                 </form>
@@ -139,16 +137,13 @@
         <main class="content-container">
             @if(session('success'))
                 <div class="flash-banner flash-success" role="status" aria-live="polite">
-                    <strong>Saved:</strong> <span>{{ session('success') }}</span>
+                    {{ session('success') }}
                 </div>
             @endif
 
             @if($errors->any())
                 <div class="flash-banner flash-error" role="alert">
-                    <div>
-                        <strong>Please check the form:</strong>
-                        <span>{{ $errors->first() }}</span>
-                    </div>
+                    {{ $errors->first() }}
                 </div>
             @endif
 

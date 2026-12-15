@@ -69,7 +69,7 @@
             {{ $gaugeScore }}<tspan font-size="16" font-weight="600" fill="#68857D">/20</tspan>
         </text>
         <text x="{{ $cx }}" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="{{ $accentColor }}" letter-spacing="0.08em">
-            {{ strtoupper($gaugeRisk) }} LIKELIHOOD
+            {{ strtoupper($gaugeRisk) }} RISK
         </text>
     </svg>
 
@@ -80,6 +80,6 @@
     </div>
 
     <div class="gauge-confidence">
-        Screening confidence: <strong>{{ $gaugeConfidence }}</strong>
+        Confidence: <strong>{{ $gaugeConfidence }}</strong>
     </div>
 </div>

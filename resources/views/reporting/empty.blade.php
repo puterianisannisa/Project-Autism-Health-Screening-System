@@ -1,15 +1,12 @@
 @extends('reporting.layout')
 
-@section('title', 'Results Visualizer & Reports')
+@section('title', 'Overview')
 
 @section('content')
 <section class="sheet">
     <div class="empty-quiet">
-        <span class="kicker">Getting Started</span>
-        <h1>Load Sample Presentation Data</h1>
-        <p>
-            No child records have been seeded in this database yet. Click below to populate sample children, M-CHAT-R screenings, daily routines, and reports.
-        </p>
+        <h1>No child profiles yet</h1>
+        <p>Load sample data to try the Reporting module.</p>
         <form method="POST" action="{{ route('reporting.demo-reset') }}">
             @csrf
             <button type="submit" class="btn btn-primary">Load Sample Data</button>

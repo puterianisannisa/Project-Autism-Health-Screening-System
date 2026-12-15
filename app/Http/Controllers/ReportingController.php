@@ -112,7 +112,7 @@ class ReportingController extends Controller
         $report = $this->writer->create($activeChild, $request->validated(), $request->user()?->id);
 
         return to_route('reporting.show', $report)
-            ->with('success', "Report \"{$report->title}\" was created and saved with {$report->risk_level} risk routing.");
+            ->with('success', "Report \"{$report->title}\" generated ({$report->risk_level} Risk).");
     }
 
     public function show(Request $request, Report $report): View
@@ -156,7 +156,7 @@ class ReportingController extends Controller
         $report = $this->writer->update($report, $request->validated());
 
         return to_route('reporting.show', $report)
-            ->with('success', "Report \"{$report->title}\" updated and a parent notification has been sent.");
+            ->with('success', "Report \"{$report->title}\" updated. Parent notified.");
     }
 
     public function destroy(Report $report): RedirectResponse
@@ -165,7 +165,7 @@ class ReportingController extends Controller
         $report->delete();
 
         return to_route('reporting.index')
-            ->with('success', "Report \"{$title}\" was deleted.");
+            ->with('success', "Report \"{$title}\" deleted.");
     }
 
     public function confirmDelete(Request $request, Report $report): View
@@ -309,7 +309,7 @@ class ReportingController extends Controller
         $request->session()->put('reporting_active_child_id', $child->id);
 
         return to_route('reporting.index')
-            ->with('success', "Switched active child context to {$child->full_name}.");
+            ->with('success', "Switched to {$child->full_name}.");
     }
 
     public function resetDemo(): RedirectResponse
@@ -320,7 +320,7 @@ class ReportingController extends Controller
         (new ReportingSeeder)->run();
 
         return to_route('reporting.index')
-            ->with('success', 'Demo reports and notifications have been reset to sample presentation data.');
+            ->with('success', 'Demo data reset.');
     }
 
     /**

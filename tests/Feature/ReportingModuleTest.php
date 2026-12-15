@@ -18,7 +18,7 @@ class ReportingModuleTest extends TestCase
     {
         $this->get(route('reporting.index'))
             ->assertOk()
-            ->assertSee('Load Sample Presentation Data');
+            ->assertSee('Load Sample Data');
     }
 
     public function test_reporting_index_shows_empty_state_for_child_without_reports(): void
@@ -28,10 +28,10 @@ class ReportingModuleTest extends TestCase
         $this->get(route('reporting.index'))
             ->assertOk()
             ->assertSee('Generate Report')
-            ->assertSee("No reports generated yet for {$child->full_name}")
-            ->assertSee('M-CHAT-R Score Journey')
-            ->assertSee('Routine Rhythm Snapshot')
-            ->assertSee('Preliminary Screening Support Only');
+            ->assertSee('No reports yet')
+            ->assertSee('Screening Trend')
+            ->assertSee('Daily Routine')
+            ->assertSee('Not a Medical Diagnosis');
     }
 
     public function test_reports_alias_redirects_to_reporting(): void
@@ -91,7 +91,7 @@ class ReportingModuleTest extends TestCase
             'title' => 'December 2026 Progress Report',
             'risk_score' => 1,
             'risk_level' => 'Low',
-            'next_step_action' => 'Rescreening & Continuous Observation',
+            'next_step_action' => 'Rescreening & Observation',
             'status' => 'Finalized',
         ]);
         $this->assertDatabaseHas('report_screening', [
@@ -109,8 +109,8 @@ class ReportingModuleTest extends TestCase
             ->assertOk()
             ->assertSee('December 2026 Progress Report')
             ->assertSee('Adam Tan')
-            ->assertSee('Rescreening & Continuous Observation')
-            ->assertSee('Mandatory Clinical Disclaimer');
+            ->assertSee('Rescreening & Observation')
+            ->assertSee('Not a Medical Diagnosis');
 
         // UPDATE (Escalate Low -> High + sync routines + auto-create notification)
         $this->put(route('reporting.update', $report), [
@@ -129,7 +129,7 @@ class ReportingModuleTest extends TestCase
             'id' => $report->id,
             'title' => 'December 2026 Escalated Report',
             'risk_level' => 'High',
-            'next_step_action' => 'Professional Documentation & Urgent Clinical/NGO Referral',
+            'next_step_action' => 'Clinical / NGO Referral',
             'status' => 'Shared with Professional',
         ]);
         $this->assertDatabaseHas('report_routine', [
@@ -147,7 +147,7 @@ class ReportingModuleTest extends TestCase
         $notification = ReportNotification::firstOrFail();
         $this->get(route('reporting.notifications'))
             ->assertOk()
-            ->assertSee('Pathway Escalated: December 2026 Escalated Report');
+            ->assertSee('Risk Escalated: December 2026 Escalated Report');
 
         $this->patch(route('reporting.notifications.toggle', $notification))
             ->assertRedirect();
@@ -156,13 +156,13 @@ class ReportingModuleTest extends TestCase
         // NAVIGATOR HANDOFF PREVIEW (Step 4 -> Step 5 standalone bridge)
         $this->get(route('reporting.navigator-handoff', $report))
             ->assertOk()
-            ->assertSee('Moderate / High Risk Pathway')
-            ->assertSee('Malaysian NGO & Clinic Directory');
+            ->assertSee('Moderate / High Risk — Clinic & NGO Referral')
+            ->assertSee('Find a Clinic or NGO');
 
         // CONFIRM DELETE STEP (satisfies CRUD sign-off checklist without JS)
         $this->get(route('reporting.confirm-delete', $report))
             ->assertOk()
-            ->assertSee('Delete this generated report?')
+            ->assertSee('Delete this report?')
             ->assertSee('December 2026 Escalated Report');
 
         // DELETE report (nullOnDelete preserves notification audit trail safely)
@@ -205,6 +205,6 @@ class ReportingModuleTest extends TestCase
 
         $this->get(route('reporting.history', ['risk' => 'Low']))
             ->assertOk()
-            ->assertSee('No matching reports found');
+            ->assertSee('No matching reports');
     }
 }

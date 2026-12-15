@@ -5,13 +5,10 @@
 @section('content')
 <div class="doc-top-bar">
     <div>
-        <span class="kicker">Post-Screening Summary</span>
         <h1 id="form-heading">Generate Report</h1>
-        <p class="lead">
-            Select screening results and daily routine logs for {{ $activeChild->full_name }} and add your situation notes.
-        </p>
+        <p class="lead">For {{ $activeChild->full_name }} ({{ $activeChild->age_months }} months · MyKid {{ $activeChild->mykid_num }})</p>
     </div>
-    <a href="{{ route('reporting.index') }}" class="btn btn-secondary btn-sm">&larr; Back to Visualizer</a>
+    <a href="{{ route('reporting.index') }}" class="btn btn-secondary btn-sm">&larr; Overview</a>
 </div>
 
 @include('reporting._form', ['formAction' => route('reporting.store')])

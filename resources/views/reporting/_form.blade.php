@@ -10,7 +10,7 @@
         $isEdit ? $report->routines->pluck('id')->all() : $routines->take(2)->pluck('id')->all()
     ))->map(fn ($id) => (int) $id)->all();
 
-    $currentRiskOption = old('risk_level', $isEdit ? 'auto' : 'auto');
+    $currentRiskOption = old('risk_level', 'auto');
     $currentStatus = old('status', $isEdit ? $report->status : 'Finalized');
 @endphp
 
@@ -20,23 +20,10 @@
         @method('PUT')
     @endif
 
-    @if($isEdit)
-        <div class="sheet-pad" style="padding-bottom: 0;">
-            <div class="flash-banner flash-info" role="note" style="margin-bottom: 0;">
-                <strong>Automatic Parent Alert:</strong> Saving changes to this report will automatically send a <strong>Report Updated</strong> notification to the parent.
-            </div>
-        </div>
-    @endif
-
-    {{-- Step 1: Title --}}
     <fieldset class="form-part">
         <legend>1. Report Title</legend>
-        <p class="muted" style="margin: 0 0 14px;">
-            Active Child: <strong>{{ $activeChild->full_name }}</strong> · MyKid {{ $activeChild->mykid_num }} · {{ $activeChild->age_months }} months
-        </p>
-
         <div class="field" style="margin-block-end: 0;">
-            <label for="title">Report Title <span aria-hidden="true">*</span></label>
+            <label for="title">Title <span aria-hidden="true">*</span></label>
             <input
                 type="text"
                 id="title"
@@ -51,20 +38,19 @@
         </div>
     </fieldset>
 
-    {{-- Step 2: Select Screening Results & Daily Routine Logs --}}
     <fieldset class="form-part">
-        <legend>2. Select Screening Results &amp; Daily Routine Logs</legend>
+        <legend>2. Select Records to Include</legend>
         <p class="muted" style="margin: 0 0 10px;">
-            Pick at least one M-CHAT-R screening result or daily routine log. Risk tier (<strong>Low / Moderate / High</strong>) and Next-Step pathway are calculated and saved automatically.
+            Choose at least one screening result or daily routine log. Risk level and next step are calculated automatically.
         </p>
 
         @error('selection')
             <p class="field-error" role="alert">{{ $message }}</p>
         @enderror
 
-        <h3 style="margin-top: 14px;">M-CHAT-R Screening Results (Module 2)</h3>
+        <h3 style="margin-top: 14px;">M-CHAT-R Screenings</h3>
         @if($screenings->isEmpty())
-            <p class="muted">No screening results available yet.</p>
+            <p class="muted">No screening results available.</p>
         @else
             <div class="choice-list">
                 @foreach($screenings as $screening)
@@ -78,24 +64,22 @@
                             @checked(in_array($screening->id, $selectedScreenings, true))>
                         <span class="choice-main">
                             <span class="choice-head">
-                                <strong>{{ $screening->screening_date->format('d M Y') }} · Score {{ $screening->score }}/20</strong>
+                                <strong>{{ $screening->screening_date->format('d M Y') }} · {{ $screening->score }}/20</strong>
                                 <span class="signal {{ $sRiskClass }}" style="font-size: 0.8rem;">
                                     <span class="dot" aria-hidden="true"></span>
                                     {{ $screening->risk_level }}
                                 </span>
                             </span>
-                            <span class="muted" style="display: block; margin-top: 3px;">
-                                Confidence: {{ $screening->confidence_level }} · {{ $screening->summary }}
-                            </span>
+                            <span class="muted" style="display: block; margin-top: 3px;">{{ $screening->summary }}</span>
                         </span>
                     </label>
                 @endforeach
             </div>
         @endif
 
-        <h3 style="margin-top: 22px;">Daily Routine Completion Logs (Module 3)</h3>
+        <h3 style="margin-top: 20px;">Daily Routine Logs</h3>
         @if($routines->isEmpty())
-            <p class="muted">No daily routine logs available yet.</p>
+            <p class="muted">No routine logs available.</p>
         @else
             <div class="choice-list">
                 @foreach($routines as $routine)
@@ -116,7 +100,7 @@
                                 </span>
                             </span>
                             <span class="muted" style="display: block; margin-top: 2px;">
-                                {{ $routine->category }} · {{ $routine->scheduled_time }} ({{ $routine->log_date->format('Y-m-d') }})
+                                {{ $routine->category }} · {{ $routine->scheduled_time }}
                                 @if($routine->notes) — {{ $routine->notes }} @endif
                             </span>
                         </span>
@@ -126,12 +110,10 @@
         @endif
     </fieldset>
 
-    {{-- Step 3: Child Situation Explanation --}}
     <fieldset class="form-part">
-        <legend>3. Explain Child's Situation (Included in Report)</legend>
-
+        <legend>3. Child's Current Situation</legend>
         <div class="field" style="margin-block-end: 0;">
-            <label for="child_situation_notes">Child Situation Notes <span aria-hidden="true">*</span></label>
+            <label for="child_situation_notes">Parent Notes <span aria-hidden="true">*</span></label>
             <textarea
                 id="child_situation_notes"
                 name="child_situation_notes"
@@ -141,7 +123,7 @@
                 aria-describedby="situation-hint @error('child_situation_notes') situation-error @enderror"
                 @error('child_situation_notes') aria-invalid="true" @enderror>{{ old('child_situation_notes', $isEdit ? $report->child_situation_notes : '') }}</textarea>
             <span id="situation-hint" class="field-hint">
-                Explain everyday behaviours, communication moments, sensory triggers, or questions to include in the report (minimum 10 characters).
+                Note your child's behaviour, concerns, or questions for the doctor (at least 10 characters).
             </span>
             @error('child_situation_notes')
                 <span id="situation-error" class="field-error">{{ $message }}</span>
@@ -149,26 +131,22 @@
         </div>
     </fieldset>
 
-    {{-- Step 4 (Edit Only): Reviewer / NGO Professional Update & Status --}}
     @if($isEdit)
         <fieldset class="form-part">
-            <legend>4. Reviewer / Professional Update (Optional)</legend>
-            <p class="muted" style="margin: 0 0 14px;">
-                Used by parents updating status or by an NGO/Clinic reviewer adding recommendation notes or escalating pathway risk.
-            </p>
+            <legend>4. Reviewer Notes &amp; Status (Optional)</legend>
 
             <div class="field">
-                <label for="reviewer_notes">Professional / Reviewer Recommendation Notes</label>
+                <label for="reviewer_notes">Reviewer Notes</label>
                 <textarea
                     id="reviewer_notes"
                     name="reviewer_notes"
-                    style="min-height: 92px;"
+                    style="min-height: 90px;"
                     maxlength="2000">{{ old('reviewer_notes', $report->reviewer_notes) }}</textarea>
             </div>
 
             <div class="form-grid">
                 <div class="field" style="margin-block-end: 0;">
-                    <label for="status">Report Status <span aria-hidden="true">*</span></label>
+                    <label for="status">Status</label>
                     <select id="status" name="status" required>
                         @foreach(\App\Models\Report::STATUSES as $statusOption)
                             <option value="{{ $statusOption }}" @selected($currentStatus === $statusOption)>{{ $statusOption }}</option>
@@ -177,12 +155,12 @@
                 </div>
 
                 <div class="field" style="margin-block-end: 0;">
-                    <label for="risk_level">Risk Pathway Override (Reviewer / Escalation)</label>
+                    <label for="risk_level">Risk Level</label>
                     <select id="risk_level" name="risk_level">
-                        <option value="auto" @selected($currentRiskOption === 'auto')>Auto-calculate from selected screening(s)</option>
+                        <option value="auto" @selected($currentRiskOption === 'auto')>Auto (from selected screenings)</option>
                         @foreach(\App\Models\Report::RISK_LEVELS as $level)
                             <option value="{{ $level }}" @selected($currentRiskOption === $level)>
-                                {{ $level }} Risk — {{ \App\Models\Report::nextStepActionForRisk($level) }}
+                                {{ $level }} — {{ \App\Models\Report::nextStepActionForRisk($level) }}
                             </option>
                         @endforeach
                     </select>
@@ -191,10 +169,15 @@
         </fieldset>
     @endif
 
-    <div class="sheet-band sheet-band-subtle actions-row" style="justify-content: flex-end;">
-        <a href="{{ $isEdit ? route('reporting.show', $report) : route('reporting.index') }}" class="btn btn-secondary">Cancel</a>
-        <button type="submit" class="btn btn-primary">
-            {{ $isEdit ? 'Save Changes & Notify Parent' : 'Generate Report' }}
-        </button>
+    <div class="sheet-band sheet-band-subtle actions-row" style="justify-content: space-between;">
+        <span class="muted" style="font-size: 0.82rem;">
+            @if($isEdit) Saving notifies the parent. @endif
+        </span>
+        <div class="actions-row">
+            <a href="{{ $isEdit ? route('reporting.show', $report) : route('reporting.index') }}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+                {{ $isEdit ? 'Save Changes' : 'Generate Report' }}
+            </button>
+        </div>
     </div>
 </form>

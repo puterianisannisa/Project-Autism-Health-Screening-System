@@ -1,13 +1,12 @@
 @extends('reporting.layout')
 
-@section('title', 'Report Notifications')
+@section('title', 'Notifications')
 
 @section('content')
 <div class="doc-top-bar">
     <div>
-        <span class="kicker">Parent Alerts</span>
-        <h1>Report Notifications</h1>
-        <p class="lead">Automatic alerts whenever a report for {{ $activeChild->full_name }} is updated or escalated.</p>
+        <h1>Notifications</h1>
+        <p class="lead">Report updates for {{ $activeChild->full_name }}.</p>
     </div>
     <div class="actions-row">
         @if($unreadCount > 0)
@@ -16,11 +15,11 @@
                 <button type="submit" class="btn btn-secondary btn-sm">Mark All Read ({{ $unreadCount }})</button>
             </form>
         @endif
-        <a href="{{ route('reporting.index') }}" class="btn btn-text btn-sm">&larr; Results Visualizer</a>
+        <a href="{{ route('reporting.index') }}" class="btn btn-text btn-sm">&larr; Overview</a>
     </div>
 </div>
 
-<section class="sheet" aria-label="Notifications list">
+<section class="sheet" aria-label="Notifications">
     @forelse($notifications as $notification)
         <article @class(['notif-row', 'unread' => !$notification->is_read])>
             <div style="flex: 1 1 320px;">
@@ -57,11 +56,9 @@
         </article>
     @empty
         <div class="empty-quiet">
-            <h3>You're all caught up</h3>
-            <p>
-                No report notifications for {{ $activeChild->full_name }} right now. Editing any report will automatically log an alert here.
-            </p>
-            <a href="{{ route('reporting.index') }}" class="btn btn-secondary">Back to Results Visualizer</a>
+            <h3>No notifications</h3>
+            <p>You will be notified here when a report is updated.</p>
+            <a href="{{ route('reporting.index') }}" class="btn btn-secondary">Back to Overview</a>
         </div>
     @endforelse
 

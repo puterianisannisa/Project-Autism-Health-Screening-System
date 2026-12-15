@@ -1,6 +1,6 @@
 @extends('reporting.layout')
 
-@section('title', 'Results Visualizer & Reports')
+@section('title', 'Overview')
 
 @section('content')
 @php
@@ -20,8 +20,7 @@
     $doneCount = $routines->where('status', 'Done')->count();
 @endphp
 
-{{-- Exact Documented 5-Step Demo Flow --}}
-<nav id="care-journey" class="journey-line" aria-label="Care journey">
+<nav id="care-journey" class="journey-line" aria-label="Screening steps">
     <span class="done">1. Profile &#10003;</span>
     <span class="sep" aria-hidden="true">/</span>
     <span class="done">2. Screening &#10003;</span>
@@ -30,22 +29,19 @@
     <span class="sep" aria-hidden="true">/</span>
     <span class="current" aria-current="step">4. Reporting</span>
     <span class="sep" aria-hidden="true">/</span>
-    <span>5. Next-Step Navigator ({{ $activeRiskLevel === 'Low' ? 'Observe' : 'Clinic/NGO' }})</span>
+    <span>5. Next-Step Navigator</span>
 </nav>
 
-{{-- ONE Unified Visual Stage: Live Post-Screening Preview + Trajectory + Routine Rhythm --}}
 <section class="sheet sheet-accent-{{ $riskClass }}" aria-labelledby="screening-summary-heading">
     <div class="sheet-pad">
         <div class="focal-stage">
             <div>
-                <span class="kicker">Post-Screening Summary · Live Preview of Latest Inputs</span>
-
                 <div class="focal-meta">
                     <span class="traffic-badge {{ $riskClass }}">
                         <span class="dot" aria-hidden="true"></span>
                         {{ strtoupper($activeRiskLevel) }} RISK
                         @if($activeRiskScore !== null)
-                            · M-CHAT-R {{ $activeRiskScore }}/20
+                            · {{ $activeRiskScore }}/20
                         @endif
                     </span>
                     @if($latestScreening)
@@ -55,21 +51,17 @@
 
                 <h1 id="screening-summary-heading">
                     @if($activeRiskLevel === 'High')
-                        {{ $activeChild->full_name }}'s screening suggests prompt support
+                        High Risk — Clinical Referral Recommended
                     @elseif($activeRiskLevel === 'Moderate')
-                        {{ $activeChild->full_name }}'s screening recommends a follow-up check
+                        Moderate Risk — Follow-Up Recommended
                     @else
-                        {{ $activeChild->full_name }}'s screening looks reassuring today
+                        Low Risk — Routine Monitoring
                     @endif
                 </h1>
 
-                <p class="lead">
-                    @if($latestScreening)
-                        {{ $latestScreening->summary }}
-                    @else
-                        Visual summary of {{ $activeChild->full_name }}'s latest screening result and daily routine rhythm.
-                    @endif
-                </p>
+                @if($latestScreening)
+                    <p class="lead">{{ $latestScreening->summary }}</p>
+                @endif
 
                 <div class="focal-next {{ $riskClass }}">
                     <strong>Next Step: {{ $activeNextStep }}</strong>
@@ -79,10 +71,10 @@
                 <div class="actions-row">
                     <a href="{{ route('reporting.create') }}" class="btn btn-primary">Generate Report</a>
                     @if($latestReport)
-                        <a href="{{ route('reporting.show', $latestReport) }}" class="btn btn-secondary">Open Saved Report &rarr;</a>
+                        <a href="{{ route('reporting.show', $latestReport) }}" class="btn btn-secondary">Open Report &rarr;</a>
                     @endif
                     @if($navigatorUrl)
-                        <a href="{{ $navigatorUrl }}" class="btn btn-text">Continue to Next-Step Navigator &rarr;</a>
+                        <a href="{{ $navigatorUrl }}" class="btn btn-text">Next-Step Navigator &rarr;</a>
                     @endif
                 </div>
             </div>
@@ -95,29 +87,25 @@
         </div>
     </div>
 
-    {{-- Split Data Visualizer Band --}}
     <div class="sheet-band sheet-band-subtle" style="padding: 0;">
         <div class="split-2">
-            {{-- Left Pane: M-CHAT-R Score Trajectory --}}
+            {{-- Left: Screening Trend --}}
             <div class="split-pane">
                 <div class="pane-head">
-                    <div>
-                        <span class="kicker">Screening Trajectory</span>
-                        <h2>M-CHAT-R Score Journey</h2>
-                    </div>
+                    <h2>Screening Trend</h2>
                     @if($trendDelta !== null)
                         @if($trendDelta < 0)
-                            <span class="delta-note">&darr; {{ abs($trendDelta) }} pt calmer</span>
+                            <span class="delta-note">&darr; {{ abs($trendDelta) }} pt</span>
                         @elseif($trendDelta > 0)
-                            <span class="delta-note warn">&uarr; {{ $trendDelta }} pts higher</span>
+                            <span class="delta-note warn">&uarr; {{ $trendDelta }} pts</span>
                         @else
-                            <span class="delta-note neutral">Unchanged</span>
+                            <span class="delta-note neutral">No change</span>
                         @endif
                     @endif
                 </div>
 
                 @if($chronological->isEmpty())
-                    <p class="muted">Complete an M-CHAT-R screening to view score progression.</p>
+                    <p class="muted">No completed screenings yet.</p>
                 @else
                     @php
                         $chartW = 440;
@@ -157,7 +145,7 @@
                         $polyline = collect($points)->map(fn ($p) => "{$p['x']},{$p['y']}")->implode(' ');
                     @endphp
 
-                    <svg class="trend-svg" viewBox="0 0 {{ $chartW }} {{ $chartH }}" role="img" aria-label="M-CHAT-R score progression chart">
+                    <svg class="trend-svg" viewBox="0 0 {{ $chartW }} {{ $chartH }}" role="img" aria-label="M-CHAT-R score trend">
                         <line x1="{{ $padL }}" y1="{{ $yModLine }}" x2="{{ $chartW - $padR }}" y2="{{ $yModLine }}" stroke="#E9C2BC" stroke-dasharray="3 4" stroke-width="1"/>
                         <line x1="{{ $padL }}" y1="{{ $yLowLine }}" x2="{{ $chartW - $padR }}" y2="{{ $yLowLine }}" stroke="#E2D399" stroke-dasharray="3 4" stroke-width="1"/>
                         <line x1="{{ $padL }}" y1="{{ $yZero }}" x2="{{ $chartW - $padR }}" y2="{{ $yZero }}" stroke="#DCE9E4" stroke-width="1"/>
@@ -178,23 +166,20 @@
                     </svg>
 
                     <div style="margin-top: 10px;">
-                        <a href="{{ route('reporting.history') }}" style="font-size: 0.84rem;">View full screening history &rarr;</a>
+                        <a href="{{ route('reporting.history') }}" style="font-size: 0.84rem;">Full history &rarr;</a>
                     </div>
                 @endif
             </div>
 
-            {{-- Right Pane: Daily Routine Rhythm Donut + Flat Hairline List --}}
+            {{-- Right: Daily Routine --}}
             <div class="split-pane">
                 <div class="pane-head">
-                    <div>
-                        <span class="kicker">Daily Context</span>
-                        <h2>Routine Rhythm Snapshot</h2>
-                    </div>
+                    <h2>Daily Routine</h2>
                     <span class="muted num">{{ $doneCount }} of {{ $routines->count() }} done</span>
                 </div>
 
                 <div class="donut-split">
-                    <svg width="122" height="122" viewBox="0 0 122 122" role="img" aria-label="Daily routine adherence {{ $routineRate }} percent">
+                    <svg width="122" height="122" viewBox="0 0 122 122" role="img" aria-label="Daily routine {{ $routineRate }} percent completed">
                         <circle cx="61" cy="61" r="48" fill="none" stroke="#E2EFEA" stroke-width="11"/>
                         <circle cx="61" cy="61" r="48" fill="none" stroke="#2F8546" stroke-width="11"
                                 stroke-linecap="round"
@@ -218,7 +203,7 @@
                                 </span>
                             </li>
                         @empty
-                            <li class="muted">No routine logs recorded yet.</li>
+                            <li class="muted">No routine logs yet.</li>
                         @endforelse
                     </ul>
                 </div>
@@ -227,23 +212,17 @@
     </div>
 </section>
 
-{{-- Saved Reports List (Full CRUD) --}}
 <div class="section-head">
-    <div>
-        <span class="kicker">Saved in Database</span>
-        <h2>Generated Reports for {{ $activeChild->full_name }} ({{ $reports->total() }})</h2>
-    </div>
+    <h2>Saved Reports ({{ $reports->total() }})</h2>
     <a href="{{ route('reporting.create') }}" class="btn btn-secondary btn-sm">+ Generate Report</a>
 </div>
 
-<section class="sheet" aria-label="Generated reports for {{ $activeChild->full_name }}">
+<section class="sheet" aria-label="Saved reports">
     @if($reports->isEmpty())
         <div class="empty-quiet">
-            <h3>No reports generated yet for {{ $activeChild->full_name }}</h3>
-            <p>
-                Combine {{ $activeChild->full_name }}'s M-CHAT-R screening and daily routine logs with your own notes into a saved shareable report.
-            </p>
-            <a href="{{ route('reporting.create') }}" class="btn btn-primary">Generate First Report</a>
+            <h3>No reports yet</h3>
+            <p>Select screening results, daily routine logs, and add notes to generate a report for {{ $activeChild->full_name }}.</p>
+            <a href="{{ route('reporting.create') }}" class="btn btn-primary">Generate Report</a>
         </div>
     @else
         @foreach($reports as $report)
@@ -256,13 +235,12 @@
 
                 <div>
                     <a href="{{ route('reporting.show', $report) }}" class="report-row-title">{{ $report->title }}</a>
-                    <p class="report-row-excerpt">{{ \Illuminate\Support\Str::limit($report->child_situation_notes, 145) }}</p>
+                    <p class="report-row-excerpt">{{ \Illuminate\Support\Str::limit($report->child_situation_notes, 140) }}</p>
                     <div class="report-row-meta">
                         <span>{{ $report->report_date->format('d M Y') }}</span>
                         <span>{{ $report->screenings_count }} screening(s)</span>
                         <span>{{ $report->routines_count }} routine(s)</span>
                         <span>{{ $report->status }}</span>
-                        <span>Next: {{ $report->next_step_action }}</span>
                     </div>
                 </div>
 
@@ -290,15 +268,7 @@
     @endif
 </section>
 
-@if($unreadCount > 0)
-    <p class="muted" style="margin: 0 0 8px;">
-        <strong>{{ $unreadCount }} unread report notification{{ $unreadCount === 1 ? '' : 's' }}</strong> for {{ $activeChild->full_name }} —
-        <a href="{{ route('reporting.notifications') }}">Review in Notification Center &rarr;</a>
-    </p>
-@endif
-
-<aside class="disclaimer-bar" aria-label="Clinical non-diagnosis disclaimer">
-    <strong>Preliminary Screening Support Only:</strong>
-    {{ \App\Models\Report::CLINICAL_DISCLAIMER }}
+<aside class="disclaimer-bar" aria-label="Medical disclaimer">
+    <strong>Not a Medical Diagnosis:</strong> {{ \App\Models\Report::CLINICAL_DISCLAIMER }}
 </aside>
 @endsection

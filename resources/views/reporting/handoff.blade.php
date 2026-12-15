@@ -1,6 +1,6 @@
 @extends('reporting.layout')
 
-@section('title', 'Next-Step Navigator Handoff')
+@section('title', 'Next-Step Navigator')
 
 @section('content')
 @php
@@ -8,7 +8,7 @@
     $isLow = $report->risk_level === 'Low';
 @endphp
 
-<nav class="journey-line" aria-label="Care journey">
+<nav class="journey-line" aria-label="Screening steps">
     <span class="done">1. Profile &#10003;</span>
     <span class="sep" aria-hidden="true">/</span>
     <span class="done">2. Screening &#10003;</span>
@@ -22,7 +22,7 @@
 
 <div class="doc-top-bar">
     <a href="{{ route('reporting.show', $report) }}" class="muted" style="font-weight: 600;">&larr; Back to Report</a>
-    <a href="{{ route('reporting.index') }}" class="btn btn-secondary btn-sm">Results Visualizer</a>
+    <a href="{{ route('reporting.index') }}" class="btn btn-secondary btn-sm">Overview</a>
 </div>
 
 <article class="sheet sheet-accent-{{ $riskClass }}">
@@ -30,57 +30,48 @@
         <div class="focal-meta">
             <span class="traffic-badge {{ $riskClass }}">
                 <span class="dot" aria-hidden="true"></span>
-                {{ strtoupper($report->risk_level) }} RISK HANDOFF
+                {{ strtoupper($report->risk_level) }} RISK
                 @if($report->risk_score !== null)
                     · {{ $report->risk_score }}/20
                 @endif
             </span>
-            <span>Module 4 (Reporting) &rarr; Module 5 (Smart Next-Step Navigator)</span>
         </div>
 
         <h1>{{ \App\Models\Report::navigatorPathwayForRisk($report->risk_level) }}</h1>
         <p class="lead">
-            Because <strong>{{ $report->child->full_name }}</strong>'s saved report persisted a <strong>{{ $report->risk_level }}</strong> risk tier in the database, Module 5 automatically opens the pathway below.
+            Recommended next steps for <strong>{{ $report->child->full_name }}</strong> based on this report.
         </p>
     </header>
 
     <section class="sheet-band sheet-band-subtle" style="padding: 0;">
         <div class="split-2">
             <div class="split-pane">
-                <span class="kicker">Database Values Passed to Module 5</span>
-                <h2 style="margin-bottom: 12px;">Persisted Report Routing</h2>
+                <h2 style="margin-bottom: 12px;">Report Summary</h2>
                 <ul class="flat-list">
-                    <li class="flat-row"><span class="muted">Child</span><strong>{{ $report->child->full_name }} (MyKid {{ $report->child->mykid_num }})</strong></li>
+                    <li class="flat-row"><span class="muted">Child</span><strong>{{ $report->child->full_name }} ({{ $report->child->mykid_num }})</strong></li>
                     <li class="flat-row"><span class="muted">Report</span><strong>{{ $report->title }}</strong></li>
-                    <li class="flat-row"><span class="muted">Saved Risk Tier</span><strong class="signal {{ $riskClass }}"><span class="dot"></span>{{ $report->risk_level }} ({{ $report->risk_score ?? 0 }}/20)</strong></li>
-                    <li class="flat-row"><span class="muted">Saved Next Step</span><strong>{{ $report->next_step_action }}</strong></li>
+                    <li class="flat-row"><span class="muted">Risk Level</span><strong class="signal {{ $riskClass }}"><span class="dot"></span>{{ $report->risk_level }} ({{ $report->risk_score ?? 0 }}/20)</strong></li>
+                    <li class="flat-row"><span class="muted">Next Step</span><strong>{{ $report->next_step_action }}</strong></li>
                 </ul>
             </div>
 
             <div class="split-pane">
-                <span class="kicker">Activated Module 5 Features</span>
-                <h2 style="margin-bottom: 12px;">{{ $isLow ? 'Low Risk Support Flow' : 'Moderate / High Risk Support Flow' }}</h2>
+                <h2 style="margin-bottom: 12px;">Recommended Actions</h2>
                 @if($isLow)
                     <ul class="flat-list">
-                        <li class="flat-row"><strong>1. Continuous Observation Check-Ins</strong><span class="muted">14-day home play &amp; communication prompts (UC11)</span></li>
-                        <li class="flat-row"><strong>2. Photo / Video Feedback</strong><span class="muted">Upload everyday clips for professional review</span></li>
-                        <li class="flat-row"><strong>3. Scheduled Rescreening</strong><span class="muted">Auto-escalates if a future check reaches Moderate/High</span></li>
+                        <li class="flat-row"><strong>1. Home Observation</strong><span class="muted">Track play and communication over 14 days</span></li>
+                        <li class="flat-row"><strong>2. Photo / Video Check</strong><span class="muted">Upload clips if you want a professional opinion</span></li>
+                        <li class="flat-row"><strong>3. Repeat Screening</strong><span class="muted">Rescreen on schedule or if new concerns appear</span></li>
                     </ul>
                 @else
                     <ul class="flat-list">
-                        <li class="flat-row"><strong>1. Malaysian NGO &amp; Clinic Directory</strong><span class="muted">Browse verified clinics with Call / WhatsApp details (UC10)</span></li>
-                        <li class="flat-row"><strong>2. Consented Report &amp; Media Sharing</strong><span class="muted">Attach this M-CHAT-R report + photos/videos with consent (UC12)</span></li>
-                        <li class="flat-row"><strong>3. Professional Feedback Alerts</strong><span class="muted">Notifies parent automatically when NGO/clinic replies (US010)</span></li>
+                        <li class="flat-row"><strong>1. Find a Clinic or NGO</strong><span class="muted">Browse verified Malaysian clinics and NGOs with direct contact</span></li>
+                        <li class="flat-row"><strong>2. Share Report &amp; Media</strong><span class="muted">Send this report with photos or videos after giving consent</span></li>
+                        <li class="flat-row"><strong>3. Receive Feedback</strong><span class="muted">Get notified when a clinician responds to your questions</span></li>
                     </ul>
                 @endif
             </div>
         </div>
     </section>
-
-    <footer class="sheet-band">
-        <p class="muted" style="margin: 0;">
-            <strong>Integration note:</strong> Once the Smart Next-Step Navigator branch (<code>/navigator</code>) is merged into <code>main</code>, clicking <em>Continue to Next-Step Navigator</em> automatically redirects straight into the live Navigator module.
-        </p>
-    </footer>
 </article>
 @endsection

@@ -1,20 +1,18 @@
 @extends('reporting.layout')
 
-@section('title', 'Screening & Report History')
+@section('title', 'History')
 
 @section('content')
 <div class="doc-top-bar">
     <div>
-        <span class="kicker">Chronological Record</span>
-        <h1>Screening &amp; Report History</h1>
-        <p class="lead">Past M-CHAT-R screening outcomes and generated reports for {{ $activeChild->full_name }}.</p>
+        <h1>History</h1>
+        <p class="lead">Past screenings and saved reports for {{ $activeChild->full_name }}.</p>
     </div>
     <a href="{{ route('reporting.create') }}" class="btn btn-primary btn-sm">+ Generate Report</a>
 </div>
 
 <section class="sheet" aria-labelledby="past-screenings-heading">
     <div class="sheet-pad">
-        <span class="kicker">M-CHAT-R Progression</span>
         <h2 id="past-screenings-heading" style="margin-bottom: 14px;">Past Screenings ({{ $screenings->count() }})</h2>
 
         @forelse($screenings as $screening)
@@ -24,7 +22,7 @@
             @endphp
             <div class="screening-line">
                 <div class="pane-head" style="margin-bottom: 4px;">
-                    <strong>{{ $screening->screening_date->format('d F Y') }} <span class="muted" style="font-weight: 400;">· {{ $screening->completion_status }} · Confidence: {{ $screening->confidence_level }}</span></strong>
+                    <strong>{{ $screening->screening_date->format('d M Y') }} <span class="muted" style="font-weight: 400;">· Confidence: {{ $screening->confidence_level }}</span></strong>
                     <span class="signal {{ $sRisk }}">
                         <span class="dot" aria-hidden="true"></span>
                         {{ $screening->risk_level }} · {{ $screening->score }}/20
@@ -36,24 +34,24 @@
                 <p class="muted" style="margin: 4px 0 0;">{{ $screening->summary }}</p>
             </div>
         @empty
-            <p class="muted">No past screening results found.</p>
+            <p class="muted">No past screenings yet.</p>
         @endforelse
     </div>
 </section>
 
 <search>
-    <form method="GET" action="{{ route('reporting.history') }}" class="filter-row" aria-label="Filter saved reports">
+    <form method="GET" action="{{ route('reporting.history') }}" class="filter-row" aria-label="Filter reports">
         <div class="field">
-            <label for="history-q">Search Generated Reports</label>
-            <input type="search" id="history-q" name="q" value="{{ $search }}" placeholder="Search by title, situation notes, or next step">
+            <label for="history-q">Search Reports</label>
+            <input type="search" id="history-q" name="q" value="{{ $search }}" placeholder="Title or notes">
         </div>
 
-        <div class="field" style="max-width: 220px;">
-            <label for="history-risk">Risk Tier</label>
+        <div class="field" style="max-width: 200px;">
+            <label for="history-risk">Risk Level</label>
             <select id="history-risk" name="risk">
-                <option value="">All Risk Tiers</option>
+                <option value="">All</option>
                 @foreach(\App\Models\Report::RISK_LEVELS as $level)
-                    <option value="{{ $level }}" @selected($riskFilter === $level)>{{ $level }} Risk</option>
+                    <option value="{{ $level }}" @selected($riskFilter === $level)>{{ $level }}</option>
                 @endforeach
             </select>
         </div>
@@ -69,20 +67,20 @@
 
 <section class="sheet" aria-labelledby="report-history-heading">
     <div class="sheet-pad" style="padding-bottom: 14px;">
-        <h2 id="report-history-heading">Generated Report Archive ({{ $reports->total() }})</h2>
+        <h2 id="report-history-heading">Saved Reports ({{ $reports->total() }})</h2>
     </div>
 
     @if($reports->isEmpty())
         <div class="empty-quiet" style="border-top: 1px solid var(--rule);">
-            <h3>No matching reports found</h3>
+            <h3>No matching reports</h3>
             <p>
                 @if($search !== '' || $riskFilter !== '')
-                    Try clearing your search or risk filter to see all reports for {{ $activeChild->full_name }}.
+                    Clear your filter to view all reports.
                 @else
-                    No reports have been generated yet for {{ $activeChild->full_name }}.
+                    No reports saved yet for {{ $activeChild->full_name }}.
                 @endif
             </p>
-            <a href="{{ route('reporting.create') }}" class="btn btn-primary">Generate a Report</a>
+            <a href="{{ route('reporting.create') }}" class="btn btn-primary">Generate Report</a>
         </div>
     @else
         <div style="border-top: 1px solid var(--rule);">
