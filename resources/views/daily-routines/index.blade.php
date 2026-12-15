@@ -27,6 +27,16 @@
             }
         }
     </script>
+    <style>
+        @keyframes routineCompletePop {
+            0% { transform: scale(0.98); background-color: #dcfce7; }
+            60% { transform: scale(1.01); background-color: #eaf5ef; }
+            100% { transform: scale(1); background-color: transparent; }
+        }
+        .animate-routine-complete {
+            animation: routineCompletePop 0.9s ease-out;
+        }
+    </style>
 </head>
 <body class="bg-mintbg text-slate-800 antialiased">
     <div class="min-h-screen flex">
@@ -229,6 +239,7 @@
                 @php
                     $completedCount = $routines->where('is_completed', true)->count();
                     $totalCount = $routines->count();
+                    $justCompletedId = session('just_completed_id');
                 @endphp
                 <section id="my-routines-list" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                     <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
@@ -246,7 +257,7 @@
 
                     <div class="divide-y divide-slate-100">
                         @forelse ($routines as $routine)
-                            <div class="px-6 py-4 flex items-center justify-between gap-4 hover:bg-mintbg/60 transition">
+                            <div class="px-6 py-4 flex items-center justify-between gap-4 hover:bg-mintbg/60 transition {{ (int) $justCompletedId === $routine->id ? 'animate-routine-complete' : '' }}">
                                 <div class="flex items-start gap-3.5 min-w-0">
                                     {{-- Completion Toggle Form --}}
                                     <form action="{{ route('daily-routines.toggle', $routine) }}" method="POST" class="pt-0.5">
@@ -264,6 +275,11 @@
                                             <span class="font-semibold text-base {{ $routine->is_completed ? 'line-through text-slate-400' : 'text-slate-900' }}">
                                                 {{ $routine->title }}
                                             </span>
+                                            @if ($routine->is_completed)
+                                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-forest-soft text-forest-dark">
+                                                    Task Completed
+                                                </span>
+                                            @endif
                                             <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-forest-soft text-forest-dark">
                                                 {{ \Carbon\Carbon::parse($routine->scheduled_time)->format('g:i A') }}
                                             </span>

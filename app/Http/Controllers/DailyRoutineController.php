@@ -25,6 +25,7 @@ class DailyRoutineController extends Controller
         $overdueAlerts = [];
 
         foreach ($routines as $routine) {
+            // Completed or inactive routines do not trigger pending alerts (SD013 alarm dismissal)
             if (! $routine->is_active || $routine->is_completed || ! $this->appliesToday($routine, $todayKey)) {
                 continue;
             }
@@ -55,7 +56,13 @@ class DailyRoutineController extends Controller
 
     public function create(): View
     {
-        return view('daily-routines.create');
+        // SD007: fetch existing schedules when opening routine setup
+        $existingRoutines = DailyRoutine::query()
+            ->when(Auth::check(), fn ($query) => $query->where('user_id', Auth::id()))
+            ->orderBy('scheduled_time')
+            ->get();
+
+        return view('daily-routines.create', compact('existingRoutines'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -115,9 +122,16 @@ class DailyRoutineController extends Controller
             'completed_at' => $completed ? Carbon::now() : null,
         ]);
 
-        return redirect()
+        $redirect = redirect()
             ->route('daily-routines.index')
-            ->with('success', $completed ? 'Routine marked as completed!' : 'Routine marked as pending.');
+            ->with('success', $completed ? 'Task Completed — routine marked as done!' : 'Routine marked as pending.');
+
+        // SD008: trigger completion animation highlight on the toggled routine
+        if ($completed) {
+            $redirect->with('just_completed_id', $dailyRoutine->id);
+        }
+
+        return $redirect;
     }
 
     private function validateRoutine(Request $request): array
