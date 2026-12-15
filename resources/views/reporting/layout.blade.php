@@ -147,6 +147,7 @@
                 </div>
             @endif
 
+            <x-demo-step step="4" destination="daily-routines.index" label="Next · Routine" />
             @yield('content')
         </main>
     </div>

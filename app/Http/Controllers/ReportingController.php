@@ -183,12 +183,8 @@ class ReportingController extends Controller
         ]);
     }
 
-    public function navigatorHandoff(Request $request, Report $report): View|RedirectResponse
+    public function navigatorHandoff(Request $request, Report $report): View
     {
-        if (Route::has('navigator.page')) {
-            return redirect()->route('navigator.page', 'overview');
-        }
-
         $report->loadMissing(['child', 'screenings', 'routines']);
         $activeChild = $report->child;
         $request->session()->put('reporting_active_child_id', $activeChild->id);
@@ -365,7 +361,7 @@ class ReportingController extends Controller
         return [
             'profile' => [
                 'label' => 'Profile',
-                'url' => Route::has('profile.index') ? route('profile.index') : null,
+                'url' => Route::has('profile') ? route('profile') : null,
             ],
             'screening' => [
                 'label' => 'Screening',

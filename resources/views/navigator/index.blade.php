@@ -17,6 +17,9 @@ $names=['dashboard'=>'Dashboard','report'=>'Screening report']+$nav;
 <a class="back" href="{{ $url('dashboard') }}">← &nbsp; Back to dashboard</a>
 </aside>
 <main>
+@if($page==='overview')
+<x-demo-step step="6" destination="profile" label="Finish · Back to profile" />
+@endif
 <header><div class="row"><svg class="art" aria-hidden="true"><use href="{{ asset('navigator-assets/icons.svg') }}#child"/></svg><div><strong>Adam Tan</strong><div class="muted">24 months · Johor Bahru</div></div></div>
 <div class="row"><form method="post" action="{{ route('navigator.scenario') }}">@csrf
 <label>Demo <select name="scenario" onchange="this.form.submit()">@foreach(config('navigator.scenarios') as $key=>$item)<option value="{{ $key }}" @selected($key===$case->scenario)>{{ $item[0] }}</option>@endforeach</select></label><noscript><button>Load</button></noscript>

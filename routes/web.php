@@ -1,13 +1,13 @@
 <?php
 
 use App\Http\Controllers\DailyRoutineController;
-use App\Http\Controllers\ScreeningController;
-use App\Http\Controllers\ReportingController;
 use App\Http\Controllers\NavigatorController;
+use App\Http\Controllers\ReportingController;
+use App\Http\Controllers\ScreeningController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return auth()->check() ? to_route('profile') : view('auth.login');
 });
 
 Route::resource('daily-routines', DailyRoutineController::class);

@@ -8,6 +8,7 @@
 @endif
 
 @if ($user->role === 'parent' && ! $todo)
+    <x-demo-step step="2" destination="screening.index" label="Next · Autism screening" />
     @if ($children->count() > 1)
     <form class="switch" method="post" action="{{ route('children.select') }}">
         @csrf

@@ -101,6 +101,7 @@
                 </div>
             @endif
 
+            <x-demo-step step="3" destination="reporting.index" label="Next · Reports & Analytics" />
             @yield('content')
         </main>
     </div>

@@ -140,6 +140,7 @@
 
             {{-- Main Content Canvas --}}
             <main class="flex-1 px-8 py-7 max-w-6xl w-full mx-auto space-y-6">
+                <x-demo-step step="5" destination="navigator.page" label="Next · Smart Next Step Navigator" />
                 {{-- Page Title Row --}}
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div>
