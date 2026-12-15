@@ -10,7 +10,7 @@
             Chronological record of M-CHAT-R screening outcomes and compiled reports for {{ $activeChild->full_name }} (UC09).
         </p>
     </div>
-    <a href="{{ route('reporting.create') }}" class="btn btn-primary">+ Build New Report</a>
+    <a href="{{ route('reporting.create') }}" class="btn btn-primary">+ Generate Report</a>
 </div>
 
 <section class="card" aria-labelledby="past-screenings-heading">
@@ -91,7 +91,7 @@
                     No reports have been compiled yet for {{ $activeChild->full_name }}.
                 @endif
             </p>
-            <a href="{{ route('reporting.create') }}" class="btn btn-primary">Build a Report</a>
+            <a href="{{ route('reporting.create') }}" class="btn btn-primary">Generate a Report</a>
         </div>
     @else
         <div tabindex="0" role="region" aria-labelledby="report-history-heading" class="table-wrapper" style="margin-top: 12px;">

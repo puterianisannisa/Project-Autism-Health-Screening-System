@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Reporting & Analytics') · AutisLab Parent Space</title>
+    <title>@yield('title', 'Visual Results & Reports') · AutisLab Parent Space</title>
     <link rel="stylesheet" href="{{ asset('reporting.css') }}">
 </head>
 <body>
@@ -20,36 +20,47 @@
 <div class="app-shell">
     <aside class="sidebar" aria-label="Reporting navigation">
         <a class="brand-link" href="{{ route('reporting.index') }}">
-            <span class="brand-mark" aria-hidden="true">AL</span>
+            <span class="brand-mark" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19h16"/>
+                    <path d="M8 15v-4"/>
+                    <path d="M12 15V7"/>
+                    <path d="M16 15v-2"/>
+                </svg>
+            </span>
             <span>
                 <span class="brand-title">AutisLab</span>
-                <span class="brand-sub">Parent Space · Reporting</span>
+                <span class="brand-sub">Parent Space · Insights</span>
             </span>
         </a>
 
-        <div class="sidebar-section-label">Reporting Module</div>
+        <div class="sidebar-section-label">Reporting &amp; Insights</div>
         <nav class="sidebar-nav" aria-label="Reporting pages">
             <a href="{{ route('reporting.index') }}"
                @class(['nav-item', 'active' => request()->routeIs('reporting.index', 'reporting.show')])
                @if(request()->routeIs('reporting.index')) aria-current="page" @endif>
-                <span>Overview &amp; Reports</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12 17 9"/><path d="M12 7v5"/></svg>
+                <span>Results Visualizer</span>
             </a>
 
             <a href="{{ route('reporting.create') }}"
                @class(['nav-item', 'active' => request()->routeIs('reporting.create', 'reporting.edit')])
                @if(request()->routeIs('reporting.create')) aria-current="page" @endif>
-                <span>Build Report</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>
+                <span>Generate Report</span>
             </a>
 
             <a href="{{ route('reporting.history') }}"
                @class(['nav-item', 'active' => request()->routeIs('reporting.history')])
                @if(request()->routeIs('reporting.history')) aria-current="page" @endif>
-                <span>Screening &amp; History</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                <span>Screening History</span>
             </a>
 
             <a href="{{ route('reporting.notifications') }}"
                @class(['nav-item', 'active' => request()->routeIs('reporting.notifications')])
                @if(request()->routeIs('reporting.notifications')) aria-current="page" @endif>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                 <span>Notifications</span>
                 @if(($unreadCount ?? 0) > 0)
                     <span class="nav-badge" aria-label="{{ $unreadCount }} unread notifications">{{ $unreadCount }}</span>
@@ -59,7 +70,7 @@
 
         <hr class="sidebar-divider">
 
-        <div class="sidebar-section-label">Connected Modules</div>
+        <div class="sidebar-section-label">Care Journey</div>
         <div class="module-pill-list">
             @foreach(($moduleLinks ?? []) as $mod)
                 @if(!empty($mod['url']))
@@ -68,7 +79,7 @@
                         <span class="module-tag live">Live</span>
                     </a>
                 @else
-                    <a class="module-link" href="{{ route('reporting.index') }}#module-flow">
+                    <a class="module-link" href="{{ route('reporting.index') }}#care-journey">
                         <span>{{ $mod['label'] }}</span>
                         <span class="module-tag">Module</span>
                     </a>
@@ -96,7 +107,7 @@
                     </div>
                 @else
                     <div>
-                        <div class="child-name">AutisLab Reporting</div>
+                        <div class="child-name">AutisLab Insights</div>
                         <div class="child-meta">No child records loaded yet</div>
                     </div>
                 @endif
@@ -118,7 +129,7 @@
                     </form>
                 @endif
 
-                <form method="POST" action="{{ route('reporting.demo-reset') }}" aria-label="Load or reset sample presentation data">
+                <form method="POST" action="{{ route('reporting.demo-reset') }}" aria-label="Reset sample presentation data">
                     @csrf
                     <button type="submit" class="btn btn-ghost btn-sm">Reset Demo</button>
                 </form>

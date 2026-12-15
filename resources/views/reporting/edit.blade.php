@@ -5,9 +5,10 @@
 @section('content')
 <div class="page-header">
     <div>
+        <span class="eyebrow">Update Summary</span>
         <h1 id="form-heading">Edit Report</h1>
         <p class="lead">
-            Update selected logs, child situation notes, risk tier, or professional notes for "{{ $report->title }}".
+            Revise attached logs, child situation notes, risk tier, or professional notes for "{{ $report->title }}".
         </p>
     </div>
     <a href="{{ route('reporting.show', $report) }}" class="btn btn-secondary">&larr; Back to Report</a>

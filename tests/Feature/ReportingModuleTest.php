@@ -27,8 +27,10 @@ class ReportingModuleTest extends TestCase
 
         $this->get(route('reporting.index'))
             ->assertOk()
-            ->assertSee('Reporting & Analytics')
-            ->assertSee("No reports compiled yet for {$child->full_name}")
+            ->assertSee('Generate Report')
+            ->assertSee("No reports generated yet for {$child->full_name}")
+            ->assertSee('M-CHAT-R Score Journey')
+            ->assertSee('Routine Rhythm Snapshot')
             ->assertSee('Preliminary Screening Support Only');
     }
 

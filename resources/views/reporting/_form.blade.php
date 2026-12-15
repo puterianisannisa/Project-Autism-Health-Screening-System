@@ -69,7 +69,7 @@
     <fieldset class="form-section">
         <legend>2. Select Screening Results &amp; Daily Routine Logs</legend>
         <p class="muted" style="margin: 0 0 8px;">
-            Choose at least one M-CHAT-R screening result or daily routine completion log to attach via relational pivot tables.
+            Choose at least one M-CHAT-R screening result or daily routine log to include in this visual report.
         </p>
 
         @error('selection')
@@ -214,7 +214,7 @@
     <div class="actions-row" style="justify-content: flex-end;">
         <a href="{{ $isEdit ? route('reporting.show', $report) : route('reporting.index') }}" class="btn btn-secondary">Cancel</a>
         <button type="submit" class="btn btn-primary">
-            {{ $isEdit ? 'Save Changes & Notify Parent' : 'Save & Generate Report' }}
+            {{ $isEdit ? 'Save Changes & Notify Parent' : 'Generate Report' }}
         </button>
     </div>
 </form>
