@@ -1,65 +1,54 @@
 @extends('reporting.layout')
 
-@section('title', 'Past Screening & Report History')
+@section('title', 'Screening & Report History')
 
 @section('content')
-<div class="page-header">
+<div class="doc-top-bar">
     <div>
-        <h1>Past Screening &amp; Report History</h1>
-        <p class="lead">
-            Chronological record of M-CHAT-R screening outcomes and compiled reports for {{ $activeChild->full_name }} (UC09).
-        </p>
+        <span class="kicker">Chronological Record</span>
+        <h1>Screening &amp; Report History</h1>
+        <p class="lead">Past M-CHAT-R screening outcomes and generated reports for {{ $activeChild->full_name }}.</p>
     </div>
-    <a href="{{ route('reporting.create') }}" class="btn btn-primary">+ Generate Report</a>
+    <a href="{{ route('reporting.create') }}" class="btn btn-primary btn-sm">+ Generate Report</a>
 </div>
 
-<section class="card" aria-labelledby="past-screenings-heading">
-    <h2 id="past-screenings-heading">Past M-CHAT-R Screenings ({{ $screenings->count() }})</h2>
-    <p class="muted" style="margin-top: 0;">Track score progression over time (0–2 Low · 3–7 Moderate · 8–20 High).</p>
+<section class="sheet" aria-labelledby="past-screenings-heading">
+    <div class="sheet-pad">
+        <span class="kicker">M-CHAT-R Progression</span>
+        <h2 id="past-screenings-heading" style="margin-bottom: 14px;">Past Screenings ({{ $screenings->count() }})</h2>
 
-    @if($screenings->isEmpty())
-        <div class="empty-state">
-            <h3>No past screening results found</h3>
-            <p>Completed M-CHAT-R screenings will appear here automatically.</p>
-        </div>
-    @else
-        <div class="two-col-grid" style="margin-bottom: 0;">
-            @foreach($screenings as $screening)
-                @php
-                    $sRisk = strtolower($screening->risk_level);
-                    $pct = min(100, (int) round(($screening->score / 20) * 100));
-                @endphp
-                <article class="card card-white" style="margin-bottom: 0;">
-                    <div class="page-header" style="margin-bottom: 8px;">
-                        <div>
-                            <h3 style="margin: 0;">{{ $screening->screening_date->format('d F Y') }}</h3>
-                            <div class="muted">{{ $screening->completion_status }} · Confidence: {{ $screening->confidence_level }}</div>
-                        </div>
-                        <span class="risk-pill {{ $sRisk }}">
-                            <span class="dot" aria-hidden="true"></span>
-                            {{ $screening->risk_level }} ({{ $screening->score }}/20)
-                        </span>
-                    </div>
-
-                    <div class="progress-track" aria-hidden="true">
-                        <div class="progress-fill {{ $sRisk }}" style="width: {{ max(6, $pct) }}%;"></div>
-                    </div>
-
-                    <p class="muted" style="margin: 10px 0 0;">{{ $screening->summary }}</p>
-                </article>
-            @endforeach
-        </div>
-    @endif
+        @forelse($screenings as $screening)
+            @php
+                $sRisk = strtolower($screening->risk_level);
+                $pct = min(100, (int) round(($screening->score / 20) * 100));
+            @endphp
+            <div class="screening-line">
+                <div class="pane-head" style="margin-bottom: 4px;">
+                    <strong>{{ $screening->screening_date->format('d F Y') }} <span class="muted" style="font-weight: 400;">· {{ $screening->completion_status }} · Confidence: {{ $screening->confidence_level }}</span></strong>
+                    <span class="signal {{ $sRisk }}">
+                        <span class="dot" aria-hidden="true"></span>
+                        {{ $screening->risk_level }} · {{ $screening->score }}/20
+                    </span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                    <div class="bar-fill {{ $sRisk }}" style="width: {{ max(6, $pct) }}%;"></div>
+                </div>
+                <p class="muted" style="margin: 4px 0 0;">{{ $screening->summary }}</p>
+            </div>
+        @empty
+            <p class="muted">No past screening results found.</p>
+        @endforelse
+    </div>
 </section>
 
 <search>
-    <form method="GET" action="{{ route('reporting.history') }}" class="filter-bar" aria-label="Filter saved reports">
+    <form method="GET" action="{{ route('reporting.history') }}" class="filter-row" aria-label="Filter saved reports">
         <div class="field">
-            <label for="history-q">Search Saved Reports</label>
+            <label for="history-q">Search Generated Reports</label>
             <input type="search" id="history-q" name="q" value="{{ $search }}" placeholder="Search by title, situation notes, or next step">
         </div>
 
-        <div class="field" style="max-width: 240px;">
+        <div class="field" style="max-width: 220px;">
             <label for="history-risk">Risk Tier</label>
             <select id="history-risk" name="risk">
                 <option value="">All Risk Tiers</option>
@@ -70,7 +59,7 @@
         </div>
 
         <div class="actions-row">
-            <button type="submit" class="btn btn-primary">Apply Filter</button>
+            <button type="submit" class="btn btn-primary">Filter</button>
             @if($search !== '' || $riskFilter !== '')
                 <a href="{{ route('reporting.history') }}" class="btn btn-secondary">Clear</a>
             @endif
@@ -78,60 +67,46 @@
     </form>
 </search>
 
-<section class="card card-white" aria-labelledby="report-history-heading">
-    <h2 id="report-history-heading">Compiled Report History ({{ $reports->total() }})</h2>
+<section class="sheet" aria-labelledby="report-history-heading">
+    <div class="sheet-pad" style="padding-bottom: 14px;">
+        <h2 id="report-history-heading">Generated Report Archive ({{ $reports->total() }})</h2>
+    </div>
 
     @if($reports->isEmpty())
-        <div class="empty-state" style="margin-top: 12px;">
+        <div class="empty-quiet" style="border-top: 1px solid var(--rule);">
             <h3>No matching reports found</h3>
             <p>
                 @if($search !== '' || $riskFilter !== '')
-                    Try clearing your search or risk tier filter to see all saved reports for {{ $activeChild->full_name }}.
+                    Try clearing your search or risk filter to see all reports for {{ $activeChild->full_name }}.
                 @else
-                    No reports have been compiled yet for {{ $activeChild->full_name }}.
+                    No reports have been generated yet for {{ $activeChild->full_name }}.
                 @endif
             </p>
             <a href="{{ route('reporting.create') }}" class="btn btn-primary">Generate a Report</a>
         </div>
     @else
-        <div tabindex="0" role="region" aria-labelledby="report-history-heading" class="table-wrapper" style="margin-top: 12px;">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Report Title</th>
-                        <th scope="col">Date</th>
-                        <th scope="col">Risk Tier</th>
-                        <th scope="col">Next-Step Pathway</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($reports as $report)
-                        @php $rClass = strtolower($report->risk_level); @endphp
-                        <tr>
-                            <th scope="row">
-                                <a href="{{ route('reporting.show', $report) }}">{{ $report->title }}</a>
-                            </th>
-                            <td data-label="Date">{{ $report->report_date->format('d M Y') }}</td>
-                            <td data-label="Risk Tier">
-                                <span class="risk-pill {{ $rClass }}">
-                                    <span class="dot" aria-hidden="true"></span>
-                                    {{ $report->risk_level }}
-                                </span>
-                            </td>
-                            <td data-label="Next-Step Pathway">{{ $report->next_step_action }}</td>
-                            <td data-label="Status"><span class="status-chip">{{ $report->status }}</span></td>
-                            <td data-label="Actions">
-                                <div class="actions-row" style="gap: 6px;">
-                                    <a href="{{ route('reporting.show', $report) }}" class="btn btn-secondary btn-sm">Open</a>
-                                    <a href="{{ route('reporting.edit', $report) }}" class="btn btn-ghost btn-sm">Edit</a>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+        <div style="border-top: 1px solid var(--rule);">
+            @foreach($reports as $report)
+                @php $rClass = strtolower($report->risk_level); @endphp
+                <article class="report-row">
+                    <div class="score-stamp {{ $rClass }}">
+                        <strong class="num">{{ $report->risk_score ?? 0 }}/20</strong>
+                        <span>{{ $report->risk_level }}</span>
+                    </div>
+                    <div>
+                        <a href="{{ route('reporting.show', $report) }}" class="report-row-title">{{ $report->title }}</a>
+                        <div class="report-row-meta" style="margin-top: 4px;">
+                            <span>{{ $report->report_date->format('d M Y') }}</span>
+                            <span>{{ $report->status }}</span>
+                            <span>{{ $report->next_step_action }}</span>
+                        </div>
+                    </div>
+                    <div class="actions-row" style="gap: 4px;">
+                        <a href="{{ route('reporting.show', $report) }}" class="btn btn-secondary btn-sm">Open</a>
+                        <a href="{{ route('reporting.edit', $report) }}" class="btn btn-text btn-sm">Edit</a>
+                    </div>
+                </article>
+            @endforeach
         </div>
 
         @if($reports->hasPages())

@@ -15,23 +15,24 @@
     $currentStatus = old('status', $isEdit ? $report->status : 'Finalized');
 @endphp
 
-<form method="POST" action="{{ $formAction }}" aria-labelledby="form-heading">
+<form method="POST" action="{{ $formAction }}" class="sheet form-sheet" aria-labelledby="form-heading">
     @csrf
     @if($isEdit)
         @method('PUT')
     @endif
 
     @if($isEdit)
-        <div class="flash-banner flash-info" role="note">
-            <strong>Automatic Parent Alert:</strong>
-            <span>Saving changes to this report will automatically create a <strong>Report Updated</strong> notification in the Notification Center.</span>
+        <div class="sheet-pad" style="padding-bottom: 0;">
+            <div class="flash-banner flash-info" role="note" style="margin-bottom: 0;">
+                <strong>Automatic Parent Alert:</strong> Saving changes will automatically send a <strong>Report Updated</strong> notification.
+            </div>
         </div>
     @endif
 
-    <fieldset class="form-section">
-        <legend>1. Report Details &amp; Child Context</legend>
-        <p class="muted" style="margin: 0 0 14px;">
-            Active Child: <strong>{{ $activeChild->full_name }}</strong> (MyKid {{ $activeChild->mykid_num }} · {{ $activeChild->age_months }} months)
+    <fieldset class="form-part">
+        <legend>1. Report Details</legend>
+        <p class="muted" style="margin: 0 0 16px;">
+            Active Child: <strong>{{ $activeChild->full_name }}</strong> · MyKid {{ $activeChild->mykid_num }} · {{ $activeChild->age_months }} months
         </p>
 
         <div class="form-grid">
@@ -66,40 +67,40 @@
         </div>
     </fieldset>
 
-    <fieldset class="form-section">
-        <legend>2. Select Screening Results &amp; Daily Routine Logs</legend>
-        <p class="muted" style="margin: 0 0 8px;">
-            Choose at least one M-CHAT-R screening result or daily routine log to include in this visual report.
+    <fieldset class="form-part">
+        <legend>2. Select Screenings &amp; Daily Routine Logs</legend>
+        <p class="muted" style="margin: 0 0 10px;">
+            Choose at least one M-CHAT-R screening result or daily routine log to include in this report.
         </p>
 
         @error('selection')
             <p class="field-error" role="alert">{{ $message }}</p>
         @enderror
 
-        <h3 style="margin-top: 14px;">M-CHAT-R Screening Results (Module 2)</h3>
+        <h3 style="margin-top: 14px;">M-CHAT-R Screening Results</h3>
         @if($screenings->isEmpty())
-            <p class="muted">No screening results available yet for {{ $activeChild->full_name }}.</p>
+            <p class="muted">No screening results available yet.</p>
         @else
-            <div class="choice-grid">
+            <div class="choice-list">
                 @foreach($screenings as $screening)
                     @php $sRiskClass = strtolower($screening->risk_level); @endphp
-                    <label class="choice-card" for="screening-{{ $screening->id }}">
+                    <label class="choice-row" for="screening-{{ $screening->id }}">
                         <input
                             type="checkbox"
                             id="screening-{{ $screening->id }}"
                             name="screening_ids[]"
                             value="{{ $screening->id }}"
                             @checked(in_array($screening->id, $selectedScreenings, true))>
-                        <span class="choice-body">
-                            <span class="choice-title">
-                                <span>{{ $screening->screening_date->format('d M Y') }} · Score {{ $screening->score }}/20</span>
-                                <span class="risk-pill {{ $sRiskClass }}">
+                        <span class="choice-main">
+                            <span class="choice-head">
+                                <strong>{{ $screening->screening_date->format('d M Y') }} · Score {{ $screening->score }}/20</strong>
+                                <span class="signal {{ $sRiskClass }}" style="font-size: 0.8rem;">
                                     <span class="dot" aria-hidden="true"></span>
                                     {{ $screening->risk_level }}
                                 </span>
                             </span>
-                            <span class="choice-desc">
-                                Confidence: <strong>{{ $screening->confidence_level }}</strong> · {{ $screening->summary }}
+                            <span class="muted" style="display: block; margin-top: 3px;">
+                                Confidence: {{ $screening->confidence_level }} · {{ $screening->summary }}
                             </span>
                         </span>
                     </label>
@@ -107,30 +108,31 @@
             </div>
         @endif
 
-        <h3 style="margin-top: 22px;">Daily Routine Completion Logs (Module 4)</h3>
+        <h3 style="margin-top: 22px;">Daily Routine Completion Logs</h3>
         @if($routines->isEmpty())
-            <p class="muted">No daily routine logs available yet for {{ $activeChild->full_name }}.</p>
+            <p class="muted">No daily routine logs available yet.</p>
         @else
-            <div class="choice-grid">
+            <div class="choice-list">
                 @foreach($routines as $routine)
                     @php $rStatusClass = strtolower($routine->status); @endphp
-                    <label class="choice-card" for="routine-{{ $routine->id }}">
+                    <label class="choice-row" for="routine-{{ $routine->id }}">
                         <input
                             type="checkbox"
                             id="routine-{{ $routine->id }}"
                             name="routine_ids[]"
                             value="{{ $routine->id }}"
                             @checked(in_array($routine->id, $selectedRoutines, true))>
-                        <span class="choice-body">
-                            <span class="choice-title">
-                                <span>{{ $routine->title }}</span>
-                                <span class="status-chip {{ $rStatusClass }}">{{ $routine->status }}</span>
+                        <span class="choice-main">
+                            <span class="choice-head">
+                                <strong>{{ $routine->title }}</strong>
+                                <span class="signal {{ $rStatusClass }}" style="font-size: 0.8rem;">
+                                    <span class="dot" aria-hidden="true"></span>
+                                    {{ $routine->status }}
+                                </span>
                             </span>
-                            <span class="choice-desc">
+                            <span class="muted" style="display: block; margin-top: 2px;">
                                 {{ $routine->category }} · {{ $routine->scheduled_time }} ({{ $routine->log_date->format('Y-m-d') }})
-                                @if($routine->notes)
-                                    — {{ $routine->notes }}
-                                @endif
+                                @if($routine->notes) — {{ $routine->notes }} @endif
                             </span>
                         </span>
                     </label>
@@ -139,8 +141,8 @@
         @endif
     </fieldset>
 
-    <fieldset class="form-section">
-        <legend>3. Child Situation Explanation &amp; Risk Routing</legend>
+    <fieldset class="form-part">
+        <legend>3. Child Situation &amp; Risk Routing</legend>
 
         <div class="field">
             <label for="child_situation_notes">Explain Child's Current Situation (Included in Report) <span aria-hidden="true">*</span></label>
@@ -172,7 +174,7 @@
                     @endforeach
                 </select>
                 <span id="risk-hint" class="field-hint">
-                    Low &rarr; Rescreening &amp; Observation · Moderate/High &rarr; Professional Documentation &amp; Referral.
+                    Low &rarr; Rescreening &amp; Observation · Moderate/High &rarr; Clinical/NGO Referral.
                 </span>
             </div>
 
@@ -197,21 +199,17 @@
             </div>
 
             <div class="field">
-                <label for="reviewer_notes">Professional / NGO Recommendation Notes (Optional)</label>
+                <label for="reviewer_notes">Professional / Reviewer Notes (Optional)</label>
                 <textarea
                     id="reviewer_notes"
                     name="reviewer_notes"
                     style="min-height: 92px;"
-                    maxlength="2000"
-                    aria-describedby="reviewer-hint">{{ old('reviewer_notes', $isEdit ? $report->reviewer_notes : '') }}</textarea>
-                <span id="reviewer-hint" class="field-hint">
-                    Optional guidance added by an NGO/Clinic reviewer or parent follow-up summary.
-                </span>
+                    maxlength="2000">{{ old('reviewer_notes', $isEdit ? $report->reviewer_notes : '') }}</textarea>
             </div>
         </div>
     </fieldset>
 
-    <div class="actions-row" style="justify-content: flex-end;">
+    <div class="sheet-band sheet-band-subtle actions-row" style="justify-content: flex-end;">
         <a href="{{ $isEdit ? route('reporting.show', $report) : route('reporting.index') }}" class="btn btn-secondary">Cancel</a>
         <button type="submit" class="btn btn-primary">
             {{ $isEdit ? 'Save Changes & Notify Parent' : 'Generate Report' }}

@@ -131,7 +131,7 @@
 
                 <form method="POST" action="{{ route('reporting.demo-reset') }}" aria-label="Reset sample presentation data">
                     @csrf
-                    <button type="submit" class="btn btn-ghost btn-sm">Reset Demo</button>
+                    <button type="submit" class="btn btn-text btn-sm">Reset Demo</button>
                 </form>
             </div>
         </header>

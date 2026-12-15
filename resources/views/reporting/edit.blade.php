@@ -3,15 +3,15 @@
 @section('title', 'Edit Report · '.$report->title)
 
 @section('content')
-<div class="page-header">
+<div class="doc-top-bar">
     <div>
-        <span class="eyebrow">Update Summary</span>
+        <span class="kicker">Revise Report</span>
         <h1 id="form-heading">Edit Report</h1>
         <p class="lead">
-            Revise attached logs, child situation notes, risk tier, or professional notes for "{{ $report->title }}".
+            Update attached logs, child situation notes, risk tier, or reviewer guidance for "{{ $report->title }}".
         </p>
     </div>
-    <a href="{{ route('reporting.show', $report) }}" class="btn btn-secondary">&larr; Back to Report</a>
+    <a href="{{ route('reporting.show', $report) }}" class="btn btn-secondary btn-sm">&larr; Back to Report</a>
 </div>
 
 @include('reporting._form', ['formAction' => route('reporting.update', $report)])
