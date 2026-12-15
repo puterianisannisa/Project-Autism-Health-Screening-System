@@ -33,7 +33,9 @@ class ScreeningController extends Controller
      public function store(Request $request): RedirectResponse
     {
         //Check if the user clicked submit and calculate score  or save draft
-        $isCompleting = $request->input('action')==='complete';
+        $rawAction = $request->input('action');
+        $answers = $request->input('answers', []);
+        $isCompleting = in_array($rawAction, ['submit', 'complete'], true) || count($answers) === 20;
 
         $data = $request->validate([
             'answers'=>$isCompleting
@@ -68,25 +70,31 @@ class ScreeningController extends Controller
     }
 
     //UPDATE, part 1: show the form filled with the saved values.
-    public function edit(ScreeningSession $session):View
-    {
-        $session->load('responses');
-        $questions = MChatRQuestion::orderBy('q_no')->get();
-
-        //Map existing answers
-        $existingAnswers =$session->responses->pluck('answer','q_no');
-        
-        return view ('screening.edit',[
-            'session'=>$session,
-            'questions'=>$questions,
-            'existingAnswers'=>$existingAnswers,
-        ]);
+    public function edit(ScreeningSession $session): View|RedirectResponse{
+    if ($session->completion_status === 'completed') {
+        return to_route('screening.show', $session)
+            ->with('info', 'Completed screening sessions are locked and cannot be edited.');
     }
+
+    $session->load('responses');
+    $questions = MChatRQuestion::orderBy('q_no')->get();
+    $existingAnswers = $session->responses->pluck('answer', 'q_no');
+
+    return view('screening.edit', [
+        'session' => $session,
+        'questions' => $questions,
+        'existingAnswers' => $existingAnswers,
+    ]);}
 
      // UPDATE, part 2: check the submitted form, then change the row.
      public function update(Request $request, ScreeningSession $session): RedirectResponse
     {
-        $isCompleting=$request->input('action')==='complete';
+        if ($session->completion_status === 'completed') {
+            return to_route('screening.show', $session)->with('info', 'Completed screening sessions are locked and cannot be edited.');}
+            
+        $rawAction = $request->input('action');
+        $answers = $request->input('answers', []);
+        $isCompleting = in_array($rawAction, ['submit', 'complete'], true) || count($answers) === 20;
 
         $data = $request->validate([
             'answers'=>$isCompleting
@@ -141,6 +149,8 @@ class ScreeningController extends Controller
             }
         }
 
+        $isComplete = $markCompleted || $responses->count() ===20;
+
         // Standard M-CHAT-R risk level 0-2 Low, 3-7 Medium, 8-20 High
         if ($totalScore >= 8) {
             $riskLevel = 'High';
@@ -152,8 +162,8 @@ class ScreeningController extends Controller
 
         $session->update([
             'total_score' => $totalScore,
-            'risk_level' => $markCompleted ? $riskLevel : null,
-            'completion_status' => $markCompleted ? 'completed' : 'in_progress',
+            'risk_level' => $isComplete ? $riskLevel : null,
+            'completion_status' => $isComplete ? 'completed' : 'in_progress',
         ]);
     }
 }
