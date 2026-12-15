@@ -141,10 +141,6 @@
                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
                         <span>↻ Refresh routines</span>
                     </a>
-                    <a href="{{ route('daily-routines.create') }}"
-                       class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-forest text-white text-xs font-semibold hover:bg-forest-dark transition shadow-sm">
-                        <span>+ Add routine</span>
-                    </a>
                 </div>
             </header>
 
@@ -249,10 +245,6 @@
                                 {{ $completedCount }} of {{ $totalCount }} routines completed today
                             </p>
                         </div>
-                        <a href="{{ route('daily-routines.create') }}"
-                           class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-dark transition">
-                            <span>+ Add routine</span>
-                        </a>
                     </div>
 
                     <div class="divide-y divide-slate-100">
