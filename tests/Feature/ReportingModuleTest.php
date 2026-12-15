@@ -175,8 +175,11 @@ class ReportingModuleTest extends TestCase
     {
         $this->post(route('reporting.demo-reset'))
             ->assertRedirect(route('reporting.index'));
+        $this->post(route('reporting.demo-reset'))
+            ->assertRedirect(route('reporting.index'));
 
         $this->assertSame(2, ReportChild::count());
+        $this->assertSame(4, ReportScreening::count());
         $this->assertSame(2, Report::count());
 
         $aina = ReportChild::where('full_name', 'Aina Sofia binti Ahmad')->firstOrFail();

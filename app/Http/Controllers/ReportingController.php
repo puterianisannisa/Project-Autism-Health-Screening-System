@@ -282,6 +282,7 @@ class ReportingController extends Controller
     {
         ReportNotification::query()->delete();
         Report::query()->delete();
+        ReportChild::query()->delete();
         (new ReportingSeeder)->run();
 
         return to_route('reporting.index')
