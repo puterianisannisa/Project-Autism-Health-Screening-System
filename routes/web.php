@@ -22,6 +22,12 @@ Route::prefix('reporting')->name('reporting.')->controller(ReportingController::
         ->name('notifications.destroy');
     Route::post('/switch-child', 'switchChild')->name('switch-child');
     Route::post('/demo-reset', 'resetDemo')->name('demo-reset');
+    Route::get('/{report}/delete', 'confirmDelete')
+        ->whereNumber('report')
+        ->name('confirm-delete');
+    Route::get('/{report}/navigator', 'navigatorHandoff')
+        ->whereNumber('report')
+        ->name('navigator-handoff');
 });
 
 Route::resource('reporting', ReportingController::class)

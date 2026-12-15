@@ -2,9 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Report;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class StoreReportRequest extends FormRequest
@@ -21,16 +19,12 @@ class StoreReportRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:160'],
-            'report_date' => ['required', 'date'],
+            'report_date' => ['nullable', 'date'],
             'screening_ids' => ['nullable', 'array'],
             'screening_ids.*' => ['integer', 'exists:report_screenings,id'],
             'routine_ids' => ['nullable', 'array'],
             'routine_ids.*' => ['integer', 'exists:report_routines,id'],
-            'risk_level' => ['nullable', 'string', Rule::in(['auto', ...Report::RISK_LEVELS])],
-            'confidence_level' => ['nullable', 'string', Rule::in(Report::CONFIDENCE_LEVELS)],
-            'status' => ['required', 'string', Rule::in(Report::STATUSES)],
             'child_situation_notes' => ['required', 'string', 'min:10', 'max:3000'],
-            'reviewer_notes' => ['nullable', 'string', 'max:2000'],
         ];
     }
 

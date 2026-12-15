@@ -47,8 +47,6 @@ class ReportingModuleTest extends TestCase
         $this->from(route('reporting.create'))
             ->post(route('reporting.store'), [
                 'title' => 'Empty Selection Report',
-                'report_date' => '2026-12-15',
-                'status' => 'Finalized',
                 'child_situation_notes' => 'Child communicates clearly during morning routine.',
             ])
             ->assertRedirect(route('reporting.create'))
@@ -57,9 +55,7 @@ class ReportingModuleTest extends TestCase
         $this->from(route('reporting.create'))
             ->post(route('reporting.store'), [
                 'title' => 'Short Notes Report',
-                'report_date' => '2026-12-15',
                 'screening_ids' => [$screening->id],
-                'status' => 'Finalized',
                 'child_situation_notes' => 'Short',
             ])
             ->assertRedirect(route('reporting.create'))
@@ -78,15 +74,11 @@ class ReportingModuleTest extends TestCase
         $routineA = ReportRoutine::factory()->create(['child_id' => $child->id, 'status' => 'Done']);
         $routineB = ReportRoutine::factory()->create(['child_id' => $child->id, 'status' => 'Pending']);
 
-        // CREATE
+        // CREATE (simplified parent flow: title + checkboxes + situation notes; risk & status auto-derived)
         $storeResponse = $this->post(route('reporting.store'), [
             'title' => 'December 2026 Progress Report',
-            'report_date' => '2026-12-15',
             'screening_ids' => [$screening->id],
             'routine_ids' => [$routineA->id],
-            'risk_level' => 'auto',
-            'confidence_level' => 'High',
-            'status' => 'Draft',
             'child_situation_notes' => 'Adam responds to his name and uses visual routine cards smoothly.',
         ]);
 
@@ -100,7 +92,7 @@ class ReportingModuleTest extends TestCase
             'risk_score' => 1,
             'risk_level' => 'Low',
             'next_step_action' => 'Rescreening & Continuous Observation',
-            'status' => 'Draft',
+            'status' => 'Finalized',
         ]);
         $this->assertDatabaseHas('report_screening', [
             'report_id' => $report->id,
@@ -161,6 +153,18 @@ class ReportingModuleTest extends TestCase
             ->assertRedirect();
         $this->assertTrue($notification->fresh()->is_read);
 
+        // NAVIGATOR HANDOFF PREVIEW (Step 4 -> Step 5 standalone bridge)
+        $this->get(route('reporting.navigator-handoff', $report))
+            ->assertOk()
+            ->assertSee('Moderate / High Risk Pathway')
+            ->assertSee('Malaysian NGO & Clinic Directory');
+
+        // CONFIRM DELETE STEP (satisfies CRUD sign-off checklist without JS)
+        $this->get(route('reporting.confirm-delete', $report))
+            ->assertOk()
+            ->assertSee('Delete this generated report?')
+            ->assertSee('December 2026 Escalated Report');
+
         // DELETE report (nullOnDelete preserves notification audit trail safely)
         $this->delete(route('reporting.destroy', $report))
             ->assertRedirect(route('reporting.index'));
@@ -183,6 +187,7 @@ class ReportingModuleTest extends TestCase
         $this->assertSame(2, ReportChild::count());
         $this->assertSame(4, ReportScreening::count());
         $this->assertSame(2, Report::count());
+        $this->assertSame(0, ReportNotification::where('is_read', false)->count());
 
         $aina = ReportChild::where('full_name', 'Aina Sofia binti Ahmad')->firstOrFail();
 

@@ -15,34 +15,37 @@
         $trendDelta = $chronological->last()->score - $chronological->get($chronological->count() - 2)->score;
     }
 
-    // Donut ring (r = 48 -> circumference = 301.59)
     $donutCirc = 301.59;
     $donutDash = round(($routineRate / 100) * $donutCirc, 1);
     $doneCount = $routines->where('status', 'Done')->count();
 @endphp
 
-{{-- Quiet flat journey breadcrumb (no pill blobs) --}}
+{{-- Exact Documented 5-Step Demo Flow --}}
 <nav id="care-journey" class="journey-line" aria-label="Care journey">
     <span class="done">1. Profile &#10003;</span>
     <span class="sep" aria-hidden="true">/</span>
-    <span class="done">2. M-CHAT-R Screening &#10003;</span>
+    <span class="done">2. Screening &#10003;</span>
     <span class="sep" aria-hidden="true">/</span>
-    <span class="current" aria-current="step">3. Visual Results &amp; Report</span>
+    <span class="done">3. Daily Routine &#10003;</span>
     <span class="sep" aria-hidden="true">/</span>
-    <span>4. Next-Step Navigator ({{ $activeRiskLevel === 'Low' ? 'Observe' : 'Clinic/NGO' }})</span>
+    <span class="current" aria-current="step">4. Reporting</span>
+    <span class="sep" aria-hidden="true">/</span>
+    <span>5. Next-Step Navigator ({{ $activeRiskLevel === 'Low' ? 'Observe' : 'Clinic/NGO' }})</span>
 </nav>
 
-{{-- ONE Unified Visual Stage: Hero Outcome + Score Trajectory + Routine Rhythm --}}
+{{-- ONE Unified Visual Stage: Live Post-Screening Preview + Trajectory + Routine Rhythm --}}
 <section class="sheet sheet-accent-{{ $riskClass }}" aria-labelledby="screening-summary-heading">
     <div class="sheet-pad">
         <div class="focal-stage">
             <div>
+                <span class="kicker">Post-Screening Summary · Live Preview of Latest Inputs</span>
+
                 <div class="focal-meta">
-                    <span class="signal {{ $riskClass }}">
+                    <span class="traffic-badge {{ $riskClass }}">
                         <span class="dot" aria-hidden="true"></span>
-                        {{ $activeRiskLevel }} Risk
+                        {{ strtoupper($activeRiskLevel) }} RISK
                         @if($activeRiskScore !== null)
-                            · {{ $activeRiskScore }}/20
+                            · M-CHAT-R {{ $activeRiskScore }}/20
                         @endif
                     </span>
                     @if($latestScreening)
@@ -76,10 +79,10 @@
                 <div class="actions-row">
                     <a href="{{ route('reporting.create') }}" class="btn btn-primary">Generate Report</a>
                     @if($latestReport)
-                        <a href="{{ route('reporting.show', $latestReport) }}" class="btn btn-secondary">Open Latest Report &rarr;</a>
+                        <a href="{{ route('reporting.show', $latestReport) }}" class="btn btn-secondary">Open Saved Report &rarr;</a>
                     @endif
                     @if($navigatorUrl)
-                        <a href="{{ $navigatorUrl }}" class="btn btn-text">Continue to Navigator &rarr;</a>
+                        <a href="{{ $navigatorUrl }}" class="btn btn-text">Continue to Next-Step Navigator &rarr;</a>
                     @endif
                 </div>
             </div>
@@ -92,7 +95,7 @@
         </div>
     </div>
 
-    {{-- Split Data Visualizer Band (Separated by 1px hairlines, ZERO nested boxes) --}}
+    {{-- Split Data Visualizer Band --}}
     <div class="sheet-band sheet-band-subtle" style="padding: 0;">
         <div class="split-2">
             {{-- Left Pane: M-CHAT-R Score Trajectory --}}
@@ -155,7 +158,6 @@
                     @endphp
 
                     <svg class="trend-svg" viewBox="0 0 {{ $chartW }} {{ $chartH }}" role="img" aria-label="M-CHAT-R score progression chart">
-                        {{-- Clean horizontal threshold guides (subtle, zero garish blocks) --}}
                         <line x1="{{ $padL }}" y1="{{ $yModLine }}" x2="{{ $chartW - $padR }}" y2="{{ $yModLine }}" stroke="#E9C2BC" stroke-dasharray="3 4" stroke-width="1"/>
                         <line x1="{{ $padL }}" y1="{{ $yLowLine }}" x2="{{ $chartW - $padR }}" y2="{{ $yLowLine }}" stroke="#E2D399" stroke-dasharray="3 4" stroke-width="1"/>
                         <line x1="{{ $padL }}" y1="{{ $yZero }}" x2="{{ $chartW - $padR }}" y2="{{ $yZero }}" stroke="#DCE9E4" stroke-width="1"/>
@@ -225,11 +227,11 @@
     </div>
 </section>
 
-{{-- Generated Reports Section (Clean Flat Editorial List — Full CRUD) --}}
+{{-- Saved Reports List (Full CRUD) --}}
 <div class="section-head">
     <div>
-        <span class="kicker">Shareable Summaries</span>
-        <h2>Generated Reports ({{ $reports->total() }})</h2>
+        <span class="kicker">Saved in Database</span>
+        <h2>Generated Reports for {{ $activeChild->full_name }} ({{ $reports->total() }})</h2>
     </div>
     <a href="{{ route('reporting.create') }}" class="btn btn-secondary btn-sm">+ Generate Report</a>
 </div>
@@ -239,7 +241,7 @@
         <div class="empty-quiet">
             <h3>No reports generated yet for {{ $activeChild->full_name }}</h3>
             <p>
-                Combine {{ $activeChild->full_name }}'s M-CHAT-R screening and daily routine rhythm with your own notes into a clean shareable report.
+                Combine {{ $activeChild->full_name }}'s M-CHAT-R screening and daily routine logs with your own notes into a saved shareable report.
             </p>
             <a href="{{ route('reporting.create') }}" class="btn btn-primary">Generate First Report</a>
         </div>
@@ -267,11 +269,7 @@
                 <div class="actions-row" style="gap: 4px;">
                     <a href="{{ route('reporting.show', $report) }}" class="btn btn-secondary btn-sm">Open</a>
                     <a href="{{ route('reporting.edit', $report) }}" class="btn btn-text btn-sm">Edit</a>
-                    <form method="POST" action="{{ route('reporting.destroy', $report) }}" class="inline-form">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger-text btn-sm">Delete</button>
-                    </form>
+                    <a href="{{ route('reporting.confirm-delete', $report) }}" class="btn btn-danger-text btn-sm">Delete</a>
                 </div>
             </article>
         @endforeach
@@ -299,7 +297,8 @@
     </p>
 @endif
 
-<footer class="clinical-footnote" aria-label="Clinical non-diagnosis disclaimer">
-    <strong>Preliminary Screening Support Only — </strong>{{ \App\Models\Report::CLINICAL_DISCLAIMER }}
-</footer>
+<aside class="disclaimer-bar" aria-label="Clinical non-diagnosis disclaimer">
+    <strong>Preliminary Screening Support Only:</strong>
+    {{ \App\Models\Report::CLINICAL_DISCLAIMER }}
+</aside>
 @endsection

@@ -6,7 +6,7 @@
 @php
     $riskClass = strtolower($report->risk_level);
     $completionRate = $report->routineCompletionRate();
-    $navigatorUrl = $moduleLinks['navigator']['url'] ?? null;
+    $navigatorUrl = $moduleLinks['navigator']['url'] ?? route('reporting.navigator-handoff', $report);
 
     $donutCirc = 301.59;
     $donutDash = $completionRate !== null ? round(($completionRate / 100) * $donutCirc, 1) : 0;
@@ -17,15 +17,11 @@
     <a href="{{ route('reporting.index') }}" class="muted" style="font-weight: 600;">&larr; Back to Results Visualizer</a>
     <div class="actions-row" style="gap: 6px;">
         <a href="{{ route('reporting.edit', $report) }}" class="btn btn-primary btn-sm">Edit Report</a>
-        <form method="POST" action="{{ route('reporting.destroy', $report) }}" class="inline-form">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="btn btn-danger-text btn-sm">Delete Report</button>
-        </form>
+        <a href="{{ route('reporting.confirm-delete', $report) }}" class="btn btn-danger-text btn-sm">Delete Report</a>
     </div>
 </div>
 
-{{-- ONE Unified Editorial Visual Report Sheet (Zero Nested Blobs) --}}
+{{-- ONE Unified Editorial Visual Report Sheet --}}
 <article class="sheet sheet-accent-{{ $riskClass }}">
     {{-- Band 1: Document Title & Compact BPPOKU Child Line --}}
     <header class="sheet-pad" style="padding-bottom: 22px;">
@@ -45,9 +41,9 @@
         <div class="focal-stage">
             <div>
                 <div class="focal-meta">
-                    <span class="signal {{ $riskClass }}">
+                    <span class="traffic-badge {{ $riskClass }}">
                         <span class="dot" aria-hidden="true"></span>
-                        {{ $report->risk_level }} Risk
+                        {{ strtoupper($report->risk_level) }} RISK
                         @if($report->risk_score !== null)
                             · M-CHAT-R {{ $report->risk_score }}/20
                         @endif
@@ -63,16 +59,12 @@
                     {{ \App\Models\Report::nextStepGuidanceForRisk($report->risk_level) }}
                 </p>
 
-                <div class="focal-next {{ $riskClass }}" style="margin-bottom: 0;">
+                <div class="focal-next {{ $riskClass }}" style="margin-bottom: 16px;">
                     <strong>Next-Step Navigator Pathway (Saved in Database)</strong>
                     <p>{{ \App\Models\Report::navigatorPathwayForRisk($report->risk_level) }}</p>
                 </div>
 
-                @if($navigatorUrl)
-                    <div style="margin-top: 16px;">
-                        <a href="{{ $navigatorUrl }}" class="btn btn-primary btn-sm no-print">Continue to Smart Navigator &rarr;</a>
-                    </div>
-                @endif
+                <a href="{{ $navigatorUrl }}" class="btn btn-primary btn-sm no-print">Continue to Next-Step Navigator &rarr;</a>
             </div>
 
             @include('reporting._risk_gauge', [
@@ -83,7 +75,7 @@
         </div>
     </section>
 
-    {{-- Band 3: Parent's Situation Explanation (Clean Editorial Quote, No Box) --}}
+    {{-- Band 3: Parent's Situation Explanation --}}
     <section class="sheet-band" aria-labelledby="situation-heading">
         <span class="kicker">In the Parent's Words</span>
         <h2 id="situation-heading">Child Situation Explanation</h2>
@@ -98,10 +90,9 @@
         @endif
     </section>
 
-    {{-- Band 4: Attached Screenings & Attached Daily Routines (Clean Hairline Split) --}}
+    {{-- Band 4: Attached Screenings & Attached Daily Routines --}}
     <section class="sheet-band" style="padding: 0;" aria-label="Attached screening and routine evidence">
         <div class="split-2">
-            {{-- Left: Attached Screenings --}}
             <div class="split-pane">
                 <div class="pane-head">
                     <div>
@@ -133,7 +124,6 @@
                 @endforelse
             </div>
 
-            {{-- Right: Attached Routines + SVG Donut Ring --}}
             <div class="split-pane">
                 <div class="pane-head">
                     <div>
@@ -180,16 +170,16 @@
         </div>
     </section>
 
-    {{-- Band 5: Quiet Clinical Disclaimer Footer --}}
-    <footer class="sheet-band sheet-band-subtle" aria-label="Clinical non-diagnosis disclaimer">
-        <p class="muted" style="margin: 0; font-size: 0.82rem;">
-            <strong style="color: var(--ink-secondary);">Mandatory Clinical Disclaimer (Not a Formal ASD Diagnosis):</strong>
+    {{-- Band 5: Clearly Visible Mandatory Clinical Disclaimer --}}
+    <footer class="sheet-band" aria-label="Clinical non-diagnosis disclaimer">
+        <div class="disclaimer-bar" style="margin-top: 0;">
+            <strong>Mandatory Clinical Disclaimer (Not a Formal ASD Diagnosis):</strong>
             {{ \App\Models\Report::CLINICAL_DISCLAIMER }}
-        </p>
+        </div>
     </footer>
 </article>
 
-{{-- Quiet Activity Trail Below the Document --}}
+{{-- Update Trail Below the Document --}}
 <section class="no-print" aria-labelledby="report-notifs-heading">
     <div class="section-head" style="margin-top: 8px;">
         <div>
@@ -213,7 +203,7 @@
             </div>
         @empty
             <div style="padding: 18px 26px;">
-                <p class="muted" style="margin: 0;">No update alerts yet. Editing and saving this report automatically notifies the parent.</p>
+                <p class="muted" style="margin: 0;">No update alerts yet. Editing and saving this report automatically sends a <strong>Report Updated</strong> notification to the parent.</p>
             </div>
         @endforelse
     </div>

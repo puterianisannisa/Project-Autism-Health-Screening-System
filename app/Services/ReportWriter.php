@@ -25,22 +25,19 @@ class ReportWriter
             $screenings = $this->resolveChildScreenings($child, $data['screening_ids'] ?? []);
             $routineIds = $this->resolveChildRoutineIds($child, $data['routine_ids'] ?? []);
 
-            [$riskScore, $riskLevel, $confidenceLevel] = $this->deriveRiskMetadata(
-                $screenings,
-                $data['risk_level'] ?? null,
-                $data['confidence_level'] ?? null
-            );
+            // On report generation, risk tier & confidence are always derived from selected screening(s)
+            [$riskScore, $riskLevel, $confidenceLevel] = $this->deriveRiskMetadata($screenings, null, null);
 
             $report = new Report([
                 'title' => $data['title'],
-                'report_date' => $data['report_date'],
+                'report_date' => $data['report_date'] ?? now()->toDateString(),
                 'risk_score' => $riskScore,
                 'risk_level' => $riskLevel,
                 'confidence_level' => $confidenceLevel,
                 'next_step_action' => Report::nextStepActionForRisk($riskLevel),
                 'child_situation_notes' => $data['child_situation_notes'],
-                'reviewer_notes' => $data['reviewer_notes'] ?? null,
-                'status' => $data['status'],
+                'reviewer_notes' => null,
+                'status' => 'Finalized',
             ]);
             $report->child()->associate($child);
             if ($userId !== null) {
@@ -80,14 +77,14 @@ class ReportWriter
 
             $report->update([
                 'title' => $data['title'],
-                'report_date' => $data['report_date'],
+                'report_date' => $data['report_date'] ?? $report->report_date->toDateString(),
                 'risk_score' => $riskScore,
                 'risk_level' => $riskLevel,
                 'confidence_level' => $confidenceLevel,
                 'next_step_action' => $nextStepAction,
                 'child_situation_notes' => $data['child_situation_notes'],
                 'reviewer_notes' => $data['reviewer_notes'] ?? null,
-                'status' => $data['status'],
+                'status' => $data['status'] ?? $report->status,
             ]);
 
             $report->screenings()->sync($screenings->pluck('id')->all());

@@ -110,7 +110,8 @@ class ReportingSeeder extends Seeder
         $adamNotif->fill([
             'type' => 'report_updated',
             'message' => 'Professional reviewer notes were added to Adam Tan\'s report. Risk level remains Low — continue rescreening & continuous observation.',
-            'is_read' => false,
+            'is_read' => true,
+            'read_at' => now(),
         ]);
         $adamNotif->report()->associate($adamReport);
         $adamNotif->child()->associate($adam);
@@ -214,7 +215,8 @@ class ReportingSeeder extends Seeder
         $ainaNotif->fill([
             'type' => 'pathway_escalated',
             'message' => 'Aina Sofia\'s latest report persisted High risk (9/20). Next step updated to Professional Documentation & Urgent Clinical/NGO Referral.',
-            'is_read' => false,
+            'is_read' => true,
+            'read_at' => now(),
         ]);
         $ainaNotif->report()->associate($ainaReport);
         $ainaNotif->child()->associate($aina);

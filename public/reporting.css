@@ -487,6 +487,16 @@ h3 {
   background: var(--high-soft);
 }
 
+.btn-danger-solid {
+  background: var(--high);
+  color: #FFFFFF;
+}
+
+.btn-danger-solid:hover {
+  background: #B83526;
+  color: #FFFFFF;
+}
+
 .btn-sm {
   min-height: 36px;
   padding: 6px 12px;
@@ -542,6 +552,64 @@ h3 {
 
 .signal.missed { color: var(--high); }
 .signal.missed .dot { background: var(--high); }
+
+/* Single Prominent Traffic-Light Badge (One per view for clear risk sign-off) */
+.traffic-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+
+.traffic-badge .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.traffic-badge.low {
+  background: var(--low-soft);
+  border-color: #B4DFC0;
+  color: #1A5E2D;
+}
+.traffic-badge.low .dot { background: var(--low); }
+
+.traffic-badge.moderate {
+  background: var(--mod-soft);
+  border-color: #EBD27B;
+  color: #6B4706;
+}
+.traffic-badge.moderate .dot { background: #D99B16; }
+
+.traffic-badge.high {
+  background: var(--high-soft);
+  border-color: #F2B5AD;
+  color: #8E2417;
+}
+.traffic-badge.high .dot { background: var(--high); }
+
+/* Visible Mandatory Clinical Disclaimer (Sleek Left-Rule Bar, No Blob) */
+.disclaimer-bar {
+  margin-top: 22px;
+  padding: 13px 18px;
+  background: #FFFCF2;
+  border: 1px solid #EFE0AE;
+  border-inline-start: 4px solid #C98A09;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #573B06;
+  line-height: 1.5;
+}
+
+.disclaimer-bar strong {
+  color: #3D2802;
+}
 
 /* ==========================================================================
    Flash Notices (Clean Left-Rule Bar, Low Noise)

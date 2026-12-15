@@ -10,8 +10,7 @@
         $isEdit ? $report->routines->pluck('id')->all() : $routines->take(2)->pluck('id')->all()
     ))->map(fn ($id) => (int) $id)->all();
 
-    $currentRiskOption = old('risk_level', $isEdit ? $report->risk_level : 'auto');
-    $currentConfidence = old('confidence_level', $isEdit ? $report->confidence_level : 'High');
+    $currentRiskOption = old('risk_level', $isEdit ? 'auto' : 'auto');
     $currentStatus = old('status', $isEdit ? $report->status : 'Finalized');
 @endphp
 
@@ -24,60 +23,46 @@
     @if($isEdit)
         <div class="sheet-pad" style="padding-bottom: 0;">
             <div class="flash-banner flash-info" role="note" style="margin-bottom: 0;">
-                <strong>Automatic Parent Alert:</strong> Saving changes will automatically send a <strong>Report Updated</strong> notification.
+                <strong>Automatic Parent Alert:</strong> Saving changes to this report will automatically send a <strong>Report Updated</strong> notification to the parent.
             </div>
         </div>
     @endif
 
+    {{-- Step 1: Title --}}
     <fieldset class="form-part">
-        <legend>1. Report Details</legend>
-        <p class="muted" style="margin: 0 0 16px;">
+        <legend>1. Report Title</legend>
+        <p class="muted" style="margin: 0 0 14px;">
             Active Child: <strong>{{ $activeChild->full_name }}</strong> · MyKid {{ $activeChild->mykid_num }} · {{ $activeChild->age_months }} months
         </p>
 
-        <div class="form-grid">
-            <div class="field">
-                <label for="title">Report Title <span aria-hidden="true">*</span></label>
-                <input
-                    type="text"
-                    id="title"
-                    name="title"
-                    value="{{ old('title', $isEdit ? $report->title : now()->format('F Y').' Screening & Routine Report') }}"
-                    required
-                    maxlength="160"
-                    @error('title') aria-invalid="true" aria-describedby="title-error" @enderror>
-                @error('title')
-                    <span id="title-error" class="field-error">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <div class="field">
-                <label for="report_date">Report Date <span aria-hidden="true">*</span></label>
-                <input
-                    type="date"
-                    id="report_date"
-                    name="report_date"
-                    value="{{ old('report_date', $isEdit ? $report->report_date->format('Y-m-d') : now()->toDateString()) }}"
-                    required
-                    @error('report_date') aria-invalid="true" aria-describedby="date-error" @enderror>
-                @error('report_date')
-                    <span id="date-error" class="field-error">{{ $message }}</span>
-                @enderror
-            </div>
+        <div class="field" style="margin-block-end: 0;">
+            <label for="title">Report Title <span aria-hidden="true">*</span></label>
+            <input
+                type="text"
+                id="title"
+                name="title"
+                value="{{ old('title', $isEdit ? $report->title : now()->format('F Y').' Screening & Routine Report') }}"
+                required
+                maxlength="160"
+                @error('title') aria-invalid="true" aria-describedby="title-error" @enderror>
+            @error('title')
+                <span id="title-error" class="field-error">{{ $message }}</span>
+            @enderror
         </div>
     </fieldset>
 
+    {{-- Step 2: Select Screening Results & Daily Routine Logs --}}
     <fieldset class="form-part">
-        <legend>2. Select Screenings &amp; Daily Routine Logs</legend>
+        <legend>2. Select Screening Results &amp; Daily Routine Logs</legend>
         <p class="muted" style="margin: 0 0 10px;">
-            Choose at least one M-CHAT-R screening result or daily routine log to include in this report.
+            Pick at least one M-CHAT-R screening result or daily routine log. Risk tier (<strong>Low / Moderate / High</strong>) and Next-Step pathway are calculated and saved automatically.
         </p>
 
         @error('selection')
             <p class="field-error" role="alert">{{ $message }}</p>
         @enderror
 
-        <h3 style="margin-top: 14px;">M-CHAT-R Screening Results</h3>
+        <h3 style="margin-top: 14px;">M-CHAT-R Screening Results (Module 2)</h3>
         @if($screenings->isEmpty())
             <p class="muted">No screening results available yet.</p>
         @else
@@ -108,7 +93,7 @@
             </div>
         @endif
 
-        <h3 style="margin-top: 22px;">Daily Routine Completion Logs</h3>
+        <h3 style="margin-top: 22px;">Daily Routine Completion Logs (Module 3)</h3>
         @if($routines->isEmpty())
             <p class="muted">No daily routine logs available yet.</p>
         @else
@@ -141,11 +126,12 @@
         @endif
     </fieldset>
 
+    {{-- Step 3: Child Situation Explanation --}}
     <fieldset class="form-part">
-        <legend>3. Child Situation &amp; Risk Routing</legend>
+        <legend>3. Explain Child's Situation (Included in Report)</legend>
 
-        <div class="field">
-            <label for="child_situation_notes">Explain Child's Current Situation (Included in Report) <span aria-hidden="true">*</span></label>
+        <div class="field" style="margin-block-end: 0;">
+            <label for="child_situation_notes">Child Situation Notes <span aria-hidden="true">*</span></label>
             <textarea
                 id="child_situation_notes"
                 name="child_situation_notes"
@@ -155,59 +141,55 @@
                 aria-describedby="situation-hint @error('child_situation_notes') situation-error @enderror"
                 @error('child_situation_notes') aria-invalid="true" @enderror>{{ old('child_situation_notes', $isEdit ? $report->child_situation_notes : '') }}</textarea>
             <span id="situation-hint" class="field-hint">
-                Describe daily behaviors, communication moments, sensory triggers, or questions for professionals (minimum 10 characters).
+                Explain everyday behaviours, communication moments, sensory triggers, or questions to include in the report (minimum 10 characters).
             </span>
             @error('child_situation_notes')
                 <span id="situation-error" class="field-error">{{ $message }}</span>
             @enderror
         </div>
+    </fieldset>
 
-        <div class="form-grid">
-            <div class="field">
-                <label for="risk_level">Persisted Risk Level (Routes Next-Step Navigator)</label>
-                <select id="risk_level" name="risk_level" aria-describedby="risk-hint">
-                    <option value="auto" @selected($currentRiskOption === 'auto')>Auto-calculate from selected M-CHAT-R screening(s)</option>
-                    @foreach(\App\Models\Report::RISK_LEVELS as $level)
-                        <option value="{{ $level }}" @selected($currentRiskOption === $level)>
-                            {{ $level }} Risk — {{ \App\Models\Report::nextStepActionForRisk($level) }}
-                        </option>
-                    @endforeach
-                </select>
-                <span id="risk-hint" class="field-hint">
-                    Low &rarr; Rescreening &amp; Observation · Moderate/High &rarr; Clinical/NGO Referral.
-                </span>
-            </div>
+    {{-- Step 4 (Edit Only): Reviewer / NGO Professional Update & Status --}}
+    @if($isEdit)
+        <fieldset class="form-part">
+            <legend>4. Reviewer / Professional Update (Optional)</legend>
+            <p class="muted" style="margin: 0 0 14px;">
+                Used by parents updating status or by an NGO/Clinic reviewer adding recommendation notes or escalating pathway risk.
+            </p>
 
             <div class="field">
-                <label for="confidence_level">Screening Confidence Indicator</label>
-                <select id="confidence_level" name="confidence_level">
-                    @foreach(\App\Models\Report::CONFIDENCE_LEVELS as $conf)
-                        <option value="{{ $conf }}" @selected($currentConfidence === $conf)>{{ $conf }} Confidence</option>
-                    @endforeach
-                </select>
-            </div>
-        </div>
-
-        <div class="form-grid">
-            <div class="field">
-                <label for="status">Report Status <span aria-hidden="true">*</span></label>
-                <select id="status" name="status" required>
-                    @foreach(\App\Models\Report::STATUSES as $statusOption)
-                        <option value="{{ $statusOption }}" @selected($currentStatus === $statusOption)>{{ $statusOption }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="field">
-                <label for="reviewer_notes">Professional / Reviewer Notes (Optional)</label>
+                <label for="reviewer_notes">Professional / Reviewer Recommendation Notes</label>
                 <textarea
                     id="reviewer_notes"
                     name="reviewer_notes"
                     style="min-height: 92px;"
-                    maxlength="2000">{{ old('reviewer_notes', $isEdit ? $report->reviewer_notes : '') }}</textarea>
+                    maxlength="2000">{{ old('reviewer_notes', $report->reviewer_notes) }}</textarea>
             </div>
-        </div>
-    </fieldset>
+
+            <div class="form-grid">
+                <div class="field" style="margin-block-end: 0;">
+                    <label for="status">Report Status <span aria-hidden="true">*</span></label>
+                    <select id="status" name="status" required>
+                        @foreach(\App\Models\Report::STATUSES as $statusOption)
+                            <option value="{{ $statusOption }}" @selected($currentStatus === $statusOption)>{{ $statusOption }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="field" style="margin-block-end: 0;">
+                    <label for="risk_level">Risk Pathway Override (Reviewer / Escalation)</label>
+                    <select id="risk_level" name="risk_level">
+                        <option value="auto" @selected($currentRiskOption === 'auto')>Auto-calculate from selected screening(s)</option>
+                        @foreach(\App\Models\Report::RISK_LEVELS as $level)
+                            <option value="{{ $level }}" @selected($currentRiskOption === $level)>
+                                {{ $level }} Risk — {{ \App\Models\Report::nextStepActionForRisk($level) }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+        </fieldset>
+    @endif
 
     <div class="sheet-band sheet-band-subtle actions-row" style="justify-content: flex-end;">
         <a href="{{ $isEdit ? route('reporting.show', $report) : route('reporting.index') }}" class="btn btn-secondary">Cancel</a>

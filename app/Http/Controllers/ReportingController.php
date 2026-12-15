@@ -76,7 +76,7 @@ class ReportingController extends Controller
             'routineRate' => $routineRate,
             'unreadCount' => $unreadCount,
             'recentNotifications' => $recentNotifications,
-            'moduleLinks' => $this->moduleLinks(),
+            'moduleLinks' => $this->moduleLinks($latestReport),
         ]);
     }
 
@@ -96,7 +96,7 @@ class ReportingController extends Controller
             'screenings' => $activeChild->screenings()->latest('screening_date')->get(),
             'routines' => $activeChild->routines()->orderBy('scheduled_time')->get(),
             'unreadCount' => $activeChild->notifications()->where('is_read', false)->count(),
-            'moduleLinks' => $this->moduleLinks(),
+            'moduleLinks' => $this->moduleLinks($activeChild->reports()->latest('report_date')->latest('id')->first()),
         ]);
     }
 
@@ -128,7 +128,7 @@ class ReportingController extends Controller
             'activeChild' => $activeChild,
             'report' => $report,
             'unreadCount' => $activeChild->notifications()->where('is_read', false)->count(),
-            'moduleLinks' => $this->moduleLinks(),
+            'moduleLinks' => $this->moduleLinks($report),
         ]);
     }
 
@@ -147,7 +147,7 @@ class ReportingController extends Controller
             'screenings' => $activeChild->screenings()->latest('screening_date')->get(),
             'routines' => $activeChild->routines()->orderBy('scheduled_time')->get(),
             'unreadCount' => $activeChild->notifications()->where('is_read', false)->count(),
-            'moduleLinks' => $this->moduleLinks(),
+            'moduleLinks' => $this->moduleLinks($report),
         ]);
     }
 
@@ -166,6 +166,40 @@ class ReportingController extends Controller
 
         return to_route('reporting.index')
             ->with('success', "Report \"{$title}\" was deleted.");
+    }
+
+    public function confirmDelete(Request $request, Report $report): View
+    {
+        $report->loadMissing(['child'])->loadCount(['screenings', 'routines']);
+        $activeChild = $report->child;
+        $request->session()->put('reporting_active_child_id', $activeChild->id);
+
+        return view('reporting.confirm-delete', [
+            'children' => ReportChild::query()->orderBy('id')->get(),
+            'activeChild' => $activeChild,
+            'report' => $report,
+            'unreadCount' => $activeChild->notifications()->where('is_read', false)->count(),
+            'moduleLinks' => $this->moduleLinks($report),
+        ]);
+    }
+
+    public function navigatorHandoff(Request $request, Report $report): View|RedirectResponse
+    {
+        if (Route::has('navigator.page')) {
+            return redirect()->route('navigator.page', 'overview');
+        }
+
+        $report->loadMissing(['child', 'screenings', 'routines']);
+        $activeChild = $report->child;
+        $request->session()->put('reporting_active_child_id', $activeChild->id);
+
+        return view('reporting.handoff', [
+            'children' => ReportChild::query()->orderBy('id')->get(),
+            'activeChild' => $activeChild,
+            'report' => $report,
+            'unreadCount' => $activeChild->notifications()->where('is_read', false)->count(),
+            'moduleLinks' => $this->moduleLinks($report),
+        ]);
     }
 
     public function history(Request $request): View|RedirectResponse
@@ -200,7 +234,7 @@ class ReportingController extends Controller
             'riskFilter' => $riskFilter,
             'search' => $search,
             'unreadCount' => $activeChild->notifications()->where('is_read', false)->count(),
-            'moduleLinks' => $this->moduleLinks(),
+            'moduleLinks' => $this->moduleLinks($activeChild->reports()->latest('report_date')->latest('id')->first()),
         ]);
     }
 
@@ -226,7 +260,7 @@ class ReportingController extends Controller
             'activeChild' => $activeChild,
             'notifications' => $notifications,
             'unreadCount' => $unreadCount,
-            'moduleLinks' => $this->moduleLinks(),
+            'moduleLinks' => $this->moduleLinks($activeChild->reports()->latest('report_date')->latest('id')->first()),
         ]);
     }
 
@@ -322,8 +356,12 @@ class ReportingController extends Controller
     /**
      * @return array<string, array{label: string, url: ?string}>
      */
-    private function moduleLinks(): array
+    private function moduleLinks(?Report $contextReport = null): array
     {
+        $navigatorUrl = Route::has('navigator.page')
+            ? route('navigator.page', 'overview')
+            : ($contextReport ? route('reporting.navigator-handoff', $contextReport) : null);
+
         return [
             'profile' => [
                 'label' => 'Profile',
@@ -339,7 +377,7 @@ class ReportingController extends Controller
             ],
             'navigator' => [
                 'label' => 'Next-Step Navigator',
-                'url' => Route::has('navigator.page') ? route('navigator.page', 'overview') : null,
+                'url' => $navigatorUrl,
             ],
         ];
     }
