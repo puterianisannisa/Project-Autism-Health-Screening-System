@@ -15,3 +15,4 @@ Route::patch('daily-routines/{dailyRoutine}/toggle', [DailyRoutineController::cl
 Route::resource('screening', ScreeningController::class)->parameters([
     'screening' => 'session',
 ]);
+require __DIR__.'/profile.php';
