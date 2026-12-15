@@ -36,8 +36,10 @@
     $theta = M_PI * (1 - $ratio);
     $dotX = round($cx + $r * cos($theta), 2);
     $dotY = round($cy - $r * sin($theta), 2);
-    $needleX = round($cx + 68 * cos($theta), 2);
-    $needleY = round($cy - 68 * sin($theta), 2);
+    $tickInnerX = round($cx + 75 * cos($theta), 2);
+    $tickInnerY = round($cy - 75 * sin($theta), 2);
+    $tickOuterX = round($cx + 86 * cos($theta), 2);
+    $tickOuterY = round($cy - 86 * sin($theta), 2);
 
     $accentColor = match ($gaugeRisk) {
         'High' => '#ED5C49',
@@ -64,17 +66,16 @@
         <path d="M {{ $hStartX }} {{ $hStartY }} A {{ $r }} {{ $r }} 0 0 1 {{ $hEndX }} {{ $hEndY }}"
               fill="none" stroke="#ED5C49" stroke-width="16" stroke-linecap="round"/>
 
-        {{-- Pointer needle & glowing marker on active zone --}}
-        <line x1="{{ $cx }}" y1="{{ $cy }}" x2="{{ $needleX }}" y2="{{ $needleY }}"
-              stroke="#083C2F" stroke-width="3.5" stroke-linecap="round"/>
-        <circle cx="{{ $cx }}" cy="{{ $cy }}" r="6.5" fill="#083C2F"/>
-        <circle cx="{{ $dotX }}" cy="{{ $dotY }}" r="10" fill="#FFFFFF" stroke="{{ $accentColor }}" stroke-width="4"/>
+        {{-- Subtle inner tick + glowing marker on active zone (keeps center score unobstructed) --}}
+        <line x1="{{ $tickInnerX }}" y1="{{ $tickInnerY }}" x2="{{ $tickOuterX }}" y2="{{ $tickOuterY }}"
+              stroke="#083C2F" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="{{ $dotX }}" cy="{{ $dotY }}" r="11" fill="#FFFFFF" stroke="{{ $accentColor }}" stroke-width="4.5"/>
 
         {{-- Score readout --}}
-        <text x="{{ $cx }}" y="106" text-anchor="middle" font-size="31" font-weight="800" fill="#083C2F" class="num">
-            {{ $gaugeScore }}<tspan font-size="15" font-weight="700" fill="#3A5F55">/20</tspan>
+        <text x="{{ $cx }}" y="114" text-anchor="middle" font-size="34" font-weight="800" fill="#083C2F" class="num">
+            {{ $gaugeScore }}<tspan font-size="16" font-weight="700" fill="#3A5F55">/20</tspan>
         </text>
-        <text x="{{ $cx }}" y="152" text-anchor="middle" font-size="11.5" font-weight="700" fill="{{ $accentColor }}" letter-spacing="0.06em">
+        <text x="{{ $cx }}" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="{{ $accentColor }}" letter-spacing="0.06em">
             {{ strtoupper($gaugeRisk) }} LIKELIHOOD
         </text>
     </svg>
