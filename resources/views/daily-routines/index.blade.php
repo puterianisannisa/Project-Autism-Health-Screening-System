@@ -49,7 +49,8 @@
 
                 {{-- Navigation Links --}}
                 <nav class="space-y-1 text-sm font-medium">
-                    <a href="{{ url('/') }}"
+                    <a href="{{ route('daily-routines.index') }}"
+                       title="Overview (connects to teammate Overview route once merged)"
                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-50/90 hover:bg-white/10 transition">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"></path>
@@ -65,20 +66,21 @@
                         <span>Daily routine</span>
                     </a>
 
-                    <a href="{{ url('/#check-in') }}"
+                    <a href="#my-routines-list"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-50/90 hover:bg-white/10 transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                        <span>My List</span>
+                    </a>
+
+                    <a href="{{ route('daily-routines.index') }}"
+                       title="Daily check-in (connects to teammate check-in route once merged)"
                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-50/90 hover:bg-white/10 transition">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                         </svg>
                         <span>Daily check-in</span>
-                    </a>
-
-                    <a href="{{ url('/#journal') }}"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-50/90 hover:bg-white/10 transition">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"></path>
-                        </svg>
-                        <span>My journal</span>
                     </a>
 
                     @php $totalAlerts = count($beforeDueAlerts) + count($overdueAlerts); @endphp
@@ -101,8 +103,8 @@
 
             {{-- Bottom Back Link --}}
             <div class="pt-4 border-t border-white/15 px-2">
-                <a href="{{ url('/') }}" class="inline-flex items-center gap-2 text-xs font-medium text-emerald-100/90 hover:text-white transition">
-                    <span>← Back to dashboard</span>
+                <a href="{{ route('daily-routines.index') }}" class="inline-flex items-center gap-2 text-xs font-medium text-emerald-100/90 hover:text-white transition">
+                    <span>← Back to routines</span>
                 </a>
             </div>
         </aside>
@@ -228,7 +230,7 @@
                     $completedCount = $routines->where('is_completed', true)->count();
                     $totalCount = $routines->count();
                 @endphp
-                <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <section id="my-routines-list" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                     <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="text-lg font-bold text-slate-900">My Routines</h2>
