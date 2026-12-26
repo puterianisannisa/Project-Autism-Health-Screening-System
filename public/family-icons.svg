@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+ <symbol id="sun" viewBox="0 0 64 64">
+  <path stroke="#ffca59" stroke-width="5" stroke-linecap="round" d="M32 5v6M12 12l5 5M5 32h6m42 0h6m-7-20-5 5"/>
+  <circle cx="32" cy="34" r="17" fill="#ffca59"/>
+  <path stroke="#143f38" stroke-width="3" fill="none" stroke-linecap="round" d="M25 30v2m14-2v2m-11 4q4 5 8 0"/>
+  <path stroke="#98e6cc" stroke-width="6" fill="none" stroke-linecap="round" d="M5 45q9-6 27 0t27 0M12 55q7-4 20 0t20 0"/>
+ </symbol>
+ <symbol id="planner" viewBox="0 0 100 90">
+  <g transform="rotate(-7 45 45)">
+   <rect x="9" y="14" width="72" height="68" rx="10" fill="#7ad1ba"/>
+   <rect x="9" y="10" width="72" height="67" rx="10" fill="#fff9e7"/>
+   <path fill="#ff8668" d="M9 31V20q0-10 10-10h52q10 0 10 10v11z"/>
+   <path stroke="#163e43" stroke-width="6" stroke-linecap="round" d="M26 6v12M64 6v12"/>
+   <path stroke="#b7dacf" stroke-width="6" stroke-linecap="round" d="M41 43h24M41 60h14"/>
+   <path stroke="#16826c" stroke-width="4" fill="none" stroke-linecap="round" d="M19 42l5 5 8-10m-13 22 5 5 8-10"/>
+  </g>
+  <g transform="rotate(34 77 57)">
+   <rect x="70" y="22" width="14" height="53" rx="4" fill="#ffca43"/>
+   <path fill="#f49339" d="M79 32h5v43h-5z"/><path fill="#ffe4bc" d="M70 75h14l-7 13z"/>
+   <path fill="#163e43" d="M74 82h6l-3 6z"/><path fill="#ff9078" d="M70 31v-6q0-4 4-4h6q4 0 4 4v6z"/>
+   <path stroke="white" stroke-width="4" d="M70 32h14"/>
+  </g>
+ </symbol>
+ <symbol id="check-in" viewBox="0 0 64 64">
+  <rect x="9" y="7" width="44" height="54" rx="9" fill="#267e70"/><rect x="14" y="13" width="34" height="42" rx="5" fill="#fffdf5"/>
+  <rect x="21" y="3" width="20" height="13" rx="5" fill="#ffb349"/>
+  <path stroke="#258476" fill="none" stroke-width="5" stroke-linecap="round" d="M22 34l7 7 11-14"/>
+ </symbol>
+ <symbol id="journal" viewBox="0 0 64 64">
+  <rect x="6" y="32" width="14" height="24" rx="5" fill="#f5875a"/><rect x="25" y="21" width="14" height="35" rx="5" fill="#dea332"/><rect x="44" y="9" width="14" height="47" rx="5" fill="#208676"/>
+  <path fill="#72578c" d="M15 2q1 11 11 12-10 1-11 12Q14 15 4 14 14 13 15 2"/>
+ </symbol>
+ <symbol id="support" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="29" fill="#1a6b65"/><circle cx="32" cy="32" r="23" fill="#fffbdf"/>
+  <path fill="#f36f51" d="M15 48l10-23 24-10-10 24z"/><path fill="#218678" d="M15 48l10-23 14 14z"/><circle cx="32" cy="32" r="5" fill="#fff"/>
+ </symbol>
+</svg>

@@ -1,0 +1,82 @@
+* {box-sizing:border-box}
+body {margin:0;background:#edf7f1;color:#123f35;font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+.wrap {width:min(1120px,92%);margin:auto}
+header {background:#103f36;color:white}
+header .wrap,nav,.intro,.links,.brand,.panel section {display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+header .wrap,.intro {justify-content:space-between;padding:18px 0}
+.brand {font-size:26px;letter-spacing:.04em;gap:12px;line-height:1.15}
+svg {width:44px;height:44px}
+a,button {font:inherit;font-weight:600;color:#08684e;text-decoration:none;transition:transform .18s,background .18s}
+header a,button,.routine a {color:white}
+button,.action,.primary {display:inline-block;border:1px solid #ffffff75;background:none;border-radius:11px;padding:10px 17px;cursor:pointer}
+button:hover,.primary:hover,.action:hover {transform:translateY(-2px);background:#206d57;color:white}
+a:hover {text-decoration:underline;text-underline-offset:4px}
+:focus-visible {outline:3px solid #ed941e;outline-offset:4px}
+h1,h2,h3,p {margin:0;overflow-wrap:anywhere}
+h1,h2,h3 {line-height:1.25;letter-spacing:-.035em}
+h1 {font-size:36px}
+.intro {padding:32px 0 23px}
+time,p {color:#48675d}
+.overview {display:grid;grid-template-columns:1.85fr 1fr;gap:18px}
+.overview section {border-radius:24px;padding:32px;display:flex;align-items:start;flex-direction:column;gap:9px}
+.overview .family {padding-right:49%;background:#c9f1df url('../river.svg?v=family') no-repeat right bottom / 51% auto}
+small {text-transform:uppercase;letter-spacing:.13em;font-weight:700;font-size:12px}
+.overview h2 {font-size:30px;max-width:100%}
+.primary {margin-top:15px;background:#09614d;color:white;border:0}
+.routine {position:relative;background:#145449;color:white}
+.routine small {color:#ffe09b}
+.routine p {color:#d1ece1}
+progress {width:100%;height:13px;accent-color:#ffcd58}
+.routine .links {margin-top:auto;padding-top:14px;justify-content:space-between;width:100%}
+.tools {margin:32px 0 6px}
+.panel {margin:18px 0 42px;background:#fffdf7;border:1px solid #d2e6da;border-radius:22px;padding:0 26px}
+.panel section {padding:22px 0}
+.panel section+section {border-top:1px solid #dae8df}
+.panel svg {width:56px;height:56px;background:#d8f0e6;padding:9px;border-radius:17px}
+.panel section:nth-child(2) svg {background:#fff0cc}
+.panel section:last-child svg {background:#ffdfd3}
+.panel p {font-size:15px;margin-top:4px}
+.panel .links {margin-left:auto;font-size:15px}
+.action {background:#e2f3ea;min-width:162px;text-align:center}
+h3 a {color:inherit;font-weight:700}
+@media(prefers-reduced-motion:no-preference){
+    .overview,.panel {animation:appear .35s ease-out backwards}
+    .panel {animation-delay:.1s}
+    @keyframes appear {from {opacity:0;transform:translateY(6px)}}
+}
+.brand svg {width:56px;height:56px}
+.brand em {display:block;font:500 13px/1.6 "Segoe UI",sans-serif;color:#c3efdc;letter-spacing:0}
+.planner {position:absolute;right:20px;top:12px;width:78px;height:70px}
+.routine h2 {padding-right:46px}
+.overview section {min-height:244px;min-width:0}
+@media (max-width:920px) {
+    .overview {grid-template-columns:1fr}
+    .overview section {min-height:190px;padding:24px}
+    .panel .links {margin-left:0}
+    .panel section {gap:12px}
+    .panel section > div:not(.links) {flex:1 1 180px}
+}
+@media (max-width:580px) {
+    header .wrap,nav,.intro {gap:12px;padding:12px 0}
+    nav {font-size:14px;padding:0;justify-content:space-between;width:100%}
+    nav button {padding:6px 9px}
+    h1 {font-size:28px}
+    .intro {padding:20px 0}
+    .intro time {font-size:14px}
+    .overview .family {padding:22px 20px 100px;background-size:auto 106px}
+    .overview h2 {font-size:24px}
+    .routine .links,.panel .links {gap:12px;font-size:14px}
+    .planner {width:58px;height:52px;right:12px}
+    .panel {padding:0 16px}
+    .panel .links {width:100%;justify-content:space-between}
+    .action {min-width:0;padding:10px}
+}
+.panel svg {transition:transform .25s ease}
+.panel section:hover svg {transform:translateY(-3px) scale(1.06)}
+@media(prefers-reduced-motion:no-preference) {
+    .routine:hover .planner {animation:tilt .45s ease-out}
+    @keyframes tilt {50% {transform:translateY(-5px) rotate(4deg)}}
+}
+@media(prefers-reduced-motion:reduce) {
+    .panel section:hover svg {transform:none}
+}

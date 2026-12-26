@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'AutisLab') — M-CHAT-R Screening</title>
+    <title>@yield('title', 'AESSS') — M-CHAT-R Screening</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -37,8 +37,9 @@
             color: #102a27;
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/aesss.css') }}">
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row antialiased">
+<body data-space="screening" class="min-h-screen flex flex-col lg:flex-row antialiased">
 
     {{-- Sidebar Kiri --}}
     <aside class="w-full lg:w-64 bg-forest-800 text-white flex flex-col justify-between shrink-0">
@@ -46,23 +47,23 @@
             {{-- Jenama / Modul --}}
             <div class="px-6 py-5 border-b border-forest-700 flex items-center gap-3">
                 <div class="w-9 h-9 rounded-full bg-sun-300 text-forest-900 font-bold flex items-center justify-center text-sm shadow-sm">
-                    AL
+                    A
                 </div>
                 <div>
-                    <div class="font-bold tracking-tight text-base leading-tight">AutisLab</div>
+                    <div class="font-bold tracking-tight text-base leading-tight">AESSS</div>
                     <div class="text-[11px] uppercase tracking-wider text-sage-200">Screening</div>
                 </div>
             </div>
 
             {{-- Navigasi --}}
-            <nav class="p-4 space-y-1.5 text-sm">
-                <a href="{{ url('/screening') }}"
+            <nav class="flex flex-wrap lg:block px-3 py-2 lg:p-4 lg:space-y-1.5 text-sm">
+                <a href="{{ url('/screening') }}" @if(request()->routeIs('screening.index')) aria-current="page" @endif
                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->is('screening') ? 'bg-forest-700 text-sun-300 shadow-sm' : 'text-sage-100 hover:bg-forest-700/70' }}">
                     <span class="w-2 h-2 rounded-full {{ request()->is('screening') ? 'bg-sun-300' : 'bg-sage-200/50' }}"></span>
                     <span>Screening History</span>
                 </a>
 
-                <a href="{{ url('/screening/create') }}"
+                <a href="{{ url('/screening/create') }}" @if(request()->routeIs('screening.create')) aria-current="page" @endif
                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->is('screening/create') ? 'bg-forest-700 text-sun-300 shadow-sm' : 'text-sage-100 hover:bg-forest-700/70' }}">
                     <span class="w-2 h-2 rounded-full {{ request()->is('screening/create') ? 'bg-sun-300' : 'bg-sage-200/50' }}"></span>
                     <span>Screening Session</span>
@@ -71,10 +72,10 @@
         </div>
 
         {{-- Nota Bawah Sidebar --}}
-        <div class="p-4 m-4 rounded-2xl bg-forest-900/70 border border-forest-700/80 text-xs text-sage-200">
+        <div class="hidden lg:block p-4 m-4 rounded-2xl bg-forest-900/70 border border-forest-700/80 text-xs text-sage-200">
             <div class="font-semibold text-sun-300 mb-1">M-CHAT-R Guide</div>
             <p class="leading-relaxed text-sage-100/80">
-                20 questions for autism early screening detection. Drafts can be saved anytime.
+                Answer 20 questions about everyday behaviour. You can save a draft and finish later.
             </p>
         </div>
     </aside>
@@ -101,7 +102,7 @@
                 </div>
             @endif
 
-            <x-demo-step step="3" destination="reporting.index" label="Next · Reports & Analytics" />
+            <x-demo-step step="3" destination="reporting.index" label="Reports & Analytics" />
             @yield('content')
         </main>
     </div>

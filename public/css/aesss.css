@@ -1,0 +1,250 @@
+/* Shared family workspace. Module-specific charts and print layouts stay local. */
+@media screen {
+    body[data-space] {
+        --pine: #10483d;
+        --action: #09684f;
+        --line: #c3ded1;
+        --canvas: #eef8f2;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background-color: var(--canvas);
+    }
+    body[data-space="screening"] { --canvas: #e9f7f4 }
+    body[data-space="routine"], body[data-space="activity"] { --canvas: #f6f8ee }
+    body[data-space="navigator"] { --canvas: #ddf4eb }
+    body[data-space="reports"] { --canvas: #eff6ef }
+    [data-space] :is(input,button,textarea,select) { font-family: inherit }
+    [data-space] :is(button,summary,select) { cursor: pointer }
+    [data-space] :focus-visible { outline: 3px solid #087557; outline-offset: 3px }
+    [data-space] :is(aside,.routine,header) :focus-visible { outline-color: #ffd977 }
+    [data-space] aside:is(aside,.sidebar) { background: var(--pine); color: #fffdf4 }
+    [data-space] aside :is(nav a,.nav-item,.back), .app aside a {
+        font: 600 15px/1.4 "Segoe UI",system-ui,sans-serif;
+        border-radius: 12px;
+        text-decoration: none;
+        color: #f5fff9;
+    }
+    [data-space] aside :is(nav a,.nav-item,.back):hover, .app aside a:hover { background: #206151 }
+    [data-space] aside a:is(.active,[aria-current="page"]) {
+        background: #236d58;
+        color: white;
+        box-shadow: inset 4px 0 #ffda76;
+    }
+    .family-bar, .family-identity, .family-links, form.family-picker, .family-picker label {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.45;
+    }
+    main .family-bar {
+        color: var(--pine);
+        border-bottom: 1px solid var(--line);
+        padding: 0 0 17px;
+        margin: 0 0 24px;
+        gap: 14px 22px;
+    }
+    [data-space="navigator"] .family-bar { padding-top: 16px }
+    .family-identity { flex-wrap: nowrap; min-width: 0; overflow-wrap: anywhere }
+    .family-identity svg { width: 46px; height: 46px; flex: none }
+    .family-identity strong { display: block; font-size: 17px; font-weight: 700 }
+    .family-identity small { display: block; font-size: 14px; letter-spacing: normal; text-transform: none; font-weight: 400; color: #42625b }
+    .family-links { margin-left: auto; gap: 16px }
+    .family-links a { color: var(--action); text-decoration: none; font-weight: 650 }
+    .family-links a:hover { text-decoration: underline; text-underline-offset: 4px }
+    .family-picker label { color: var(--pine); font-weight: 600 }
+    form.family-picker select, form.family-picker button, .family-links a.family-next {
+        margin: 0;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 13px;
+        background: white;
+        color: var(--pine);
+        font: 600 14px/1.4 "Segoe UI",system-ui,sans-serif;
+        width: auto;
+        min-height: 40px;
+        max-width: 100%;
+    }
+    form.family-picker select { max-width: min(175px,50vw); padding-right: 24px }
+    form.family-picker button, .family-links a.family-next { background: var(--action); border-color: transparent; color: white }
+    form.family-picker button:hover,.family-links a.family-next:hover { background: var(--pine) }
+    .family-bell::before {
+        content: "";
+        display: inline-block;
+        vertical-align: -3px;
+        width: 18px;
+        height: 18px;
+        background: currentColor;
+        margin-right: 6px;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M10 21q2 2 4 0'/%3E%3C/svg%3E") center/contain no-repeat;
+    }
+    [data-space="dashboard"] header { background: var(--pine) }
+    [data-space="dashboard"] header nav :is(a,button) { padding-block: 8px; text-underline-offset: 5px }
+    [data-space="dashboard"] :is(.overview section,.panel), .app .card, .guest .card {
+        border: 1px solid #13483915;
+        box-shadow: 0 5px 16px #174d3a08;
+        border-radius: 20px;
+    }
+    [data-space="dashboard"] .primary, [data-space="reports"] .btn-primary, .guest button, .app main button:not(.danger,[name=child_id]), [data-space="navigator"] .btn:not(.secondary,.danger,.ghost) {
+        border-radius: 12px;
+        font-weight: 700;
+    }
+    .family-sun { width: 38px; height: 38px; vertical-align: middle; margin-right: 10px }
+    .app main { margin-inline: auto; width: 100%; max-width: 880px }
+    .app aside { flex-shrink: 0; overflow: auto }
+    .app aside a.active { margin-top: 0 }
+    .app aside > span { color: #bde6d6; padding: 6px 12px 16px }
+    .app aside button { background: #ffffff16; width: 100% }
+    .app .switch button { border: 1px solid #a6cabb; border-radius: 24px }
+    .app .switch .on { background: var(--pine); color: white }
+    .app :is(h1,h2), .guest h1 { letter-spacing: -.035em }
+    .app :is(input,select), .guest :is(input,select) { padding: 12px; border-radius: 10px; background: white }
+    .guest .family-brand { margin-bottom: 22px }
+    .guest .card { background: #fffdf8 }
+    .guest button { background: var(--action) }
+    [data-space="routine"] main .family-date { font-size: 14px; color: #466158; margin: 0 0 -12px }
+    [data-space="routine"] main h1, [data-space="screening"] main h1 { color: var(--pine); font-size: clamp(26px,2.5vw,36px); line-height: 1.2; letter-spacing: -.035em }
+    [data-space="routine"] #my-routines-list > div { border-radius: 18px }
+    [data-space="routine"] #my-routines-list > div:has(details[open]) { border-color: #98bcae }
+    [data-space="activity"] form { accent-color: var(--action) }
+    [data-space="screening"] main input[type=radio] { accent-color: var(--action) }
+    [data-space="reports"] .content-container { max-width: 1152px }
+}
+@media screen {
+    .guest label:has(> :required)::before { content: none }
+    body.guest { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; background: #e3f6ef }
+    .guest main { width: 100%; max-width: 532px; padding: 30px 16px }
+    .guest main:has(.signup) { max-width: 660px }
+    .guest .family-brand strong { display: flex; justify-content: center; align-items: center; gap: 6px; color: #074b39; font-size: 42px; letter-spacing: -.035em; line-height: 1.15; font-weight: 900 }
+    .guest main .card { background: #fffbf1; border: 1px solid #adc590; border-radius: 16px; margin: 0; padding: clamp(20px,4vw,32px) }
+    .guest .card h1, .guest .card p { text-align: center }
+    .guest .card h1 { font-size: 28px; color: #074b39 }
+    .guest .card p { margin: 20px 0 0 }
+    .guest .card label { color: #202e2a; margin-bottom: 14px; font-size: 15px }
+    .guest .card label[for] { margin-bottom: 4px }
+    .guest .card :is(input,select) { border: 1px solid #9faeaa; border-radius: 8px; font-weight: 400; margin-top: 5px; min-width: 0 }
+    .guest .card > button { margin-top: 22px; border-radius: 9px; font-size: 18px }
+    .auth-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px }
+    .guest .card small { display: block; margin-top: 6px; color: #456359 }
+    .password-field { position: relative }
+    .guest .password-field input { padding-right: 44px }
+    .guest .password-field button { position: absolute; inset: 0 0 0 auto; background: transparent; color: #435750; padding: 0; width: 44px }
+    .password-field button[aria-pressed=false] .slash { display: none }
+    .password-field svg { vertical-align: middle }
+}
+@media screen and (max-width: 600px) {
+    .auth-pair { display: block }
+    .auth-pair > div + div { margin-top: 14px }
+}
+@media screen and (min-width: 1024px) {
+    [data-space="screening"] aside { position: sticky; top: 0; height: 100vh; overflow-y: auto }
+    [data-space] aside nav a { min-height: 46px }
+}
+@media screen and (max-width: 760px) {
+    .family-links { margin-left: 0; gap: 12px }
+    .family-links a { padding-block: 8px }
+    .family-bar form.family-picker { width: 100%; order: 3 }
+    main .family-bar { margin-bottom: 16px; gap: 8px }
+    .app aside a { padding: 9px; font-size: 14px }
+    .guest main { width: 100% }
+    [data-space="navigator"] aside nav a { font-size: 13px }
+}
+@media print { .family-bar, .family-picker { display: none !important } }
+
+.account-choice {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    background: #e2f1e9;
+    border-radius: 13px;
+    padding: 4px;
+    margin: 0 0 20px;
+}
+.account-choice a {
+    display: grid;
+    align-items: center;
+    padding: 10px 4px;
+    text-align: center;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 14px;
+}
+.account-choice a[aria-current] { background: #09684f; color: white }
+.account-choice a:hover { text-decoration: underline }
+/* NGO portal */
+body[data-space="admin"] {
+    margin: 0;
+    color: #172f2c;
+    background: #f5f7f7;
+    line-height: 1.5;
+    font-size: 15px;
+    --muted: #536766;
+    --edge: #dce4e2;
+}
+[data-space="admin"] * { box-sizing: border-box }
+[data-space="admin"] header, .portal nav > :is(a,button) { display: flex; align-items: center; gap: 14px }
+[data-space="admin"] header { background: #103e37; color: white; padding: 0 30px; min-height: 64px }
+[data-space="admin"] header strong { font-size: 22px; letter-spacing: .025em }
+[data-space="admin"] header span { border-left: 1px solid #ffffff52; padding-left: 16px; color: #d7e9e5 }
+[data-space="admin"] header time { margin-left: auto; font-size: 14px }
+.portal { display: grid; grid-template-columns: 244px minmax(0,1fr); min-height: calc(100vh - 64px) }
+.portal .rail { background: white; padding: 26px 14px; border-right: 1px solid var(--edge); display: flex; flex-direction: column; gap: 32px }
+.portal button,.portal a { font: 600 14px/1.5 "Segoe UI",sans-serif; background: transparent; color: #395450; text-decoration: none; border: 0; padding: 0 }
+.portal nav > :is(button,a) { padding: 12px 14px; width: 100%; text-align: left; border-radius: 7px; margin-bottom: 5px }
+.portal nav > :is(button,a):hover { background: #f0f6f4 }
+.portal nav > a[aria-current] { background: #e2f2ec; color: #095940 }
+.portal nav svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; flex: none }
+.portal .account { margin-top: auto; border-top: 1px solid var(--edge); padding: 20px 14px 0; overflow-wrap: anywhere }
+.portal .account span { display: block; color: var(--muted); font-size: 14px; margin-bottom: 14px }
+.portal .account form { display: inline; margin-left: 20px }
+.portal .account button { color: #993e33 }
+.portal .account :is(a,button):hover { text-decoration: underline }
+.portal main { padding: clamp(20px,3vw,48px); width: min(100%,1190px); margin: 0 auto }
+.portal :is(h1,h2,p) { margin: 0 }
+.portal h1 { font-size: clamp(26px,3vw,32px); letter-spacing: -.035em }
+.portal h2 { font-size: 19px; letter-spacing: -.02em }
+.portal p,.portal section span,.portal li p { color: var(--muted); font-size: 14px }
+.portal .section-title { margin: 30px 0 12px }
+[data-space="admin"] header strong,.admin-intro { display: flex; align-items: center; gap: 10px }
+.portal .admin-intro { justify-content: space-between; flex-wrap: wrap }
+.portal .sample-label { border: 1px solid var(--edge); padding: 4px 11px; border-radius: 20px; color: #49645f; font-size: 13px; background: white }
+.portal .metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px }
+.portal section { padding: 21px 24px; background: #dff2e9; border: 1px solid #17493612; color: #204d40; border-radius: 14px; font-weight: 600 }
+.portal section:nth-child(2) { background: #e0eff3; color: #255166 }
+.portal section:last-child { background: #fbefda; color: #744a12 }
+.portal section strong { display: block; margin: 6px 0; font-size: 36px; line-height: 1.3; font-variant-numeric: tabular-nums }
+.portal section span { font-weight: 400; font-size: 14px }
+.portal main svg { width: 42px; height: 42px; padding: 10px; border-radius: 11px; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; fill: none; flex: none }
+.portal section svg { float: right; margin: 26px 0 0 5px; background: #ffffffa8 }
+.portal .review-list { background: white; border: 1px solid var(--edge); border-radius: 14px; margin: 0; padding: 0 23px }
+.portal li { display: flex; gap: 16px; align-items: center; padding: 19px 0 }
+.portal li + li { border-top: 1px solid var(--edge) }
+.portal li svg { background: #edf5f1; color: #286555 }
+.portal li p { margin-top: 3px }
+.portal li span { margin-left: auto; white-space: nowrap; font-size: 13px; padding: 4px 10px; background: #e8f3ee; color: #20594b; border-radius: 6px; font-weight: 600 }
+.portal li .pending { background: #fff2d9; color: #85500e }
+.portal .hint { margin-top: 16px; font-size: 13px }
+.portal dialog { width: min(420px,92vw); padding: 28px; border: none; border-radius: 12px; color: inherit }
+.portal dialog::backdrop { background: #082f2866 }
+.portal dialog :is(p,h2,form) { margin-top: 16px }
+.portal dialog button { background: #09684f; color: white; padding: 10px 24px; border-radius: 8px }
+@media(max-width:1000px) {
+    .portal { display: block }
+    .portal .rail { gap: 10px; padding: 12px }
+    .portal nav { display: grid; grid-template-columns: repeat(3,1fr) }
+    .portal .account { margin: 0; padding: 10px 6px 0; display: flex; justify-content: flex-end; gap: 18px }
+    .portal .account :is(strong,span) { display: none }
+    .portal .account form { margin: 0 }
+}
+@media(max-width:700px) {
+    [data-space="admin"] header time { display: none }
+    .portal nav { grid-template-columns: repeat(2,1fr) }
+    .portal nav > :is(a,button) { padding: 9px; gap: 7px; font-size: 14px }
+    .portal .metrics { grid-template-columns: 1fr; gap: 10px }
+    .portal section { padding: 14px 18px }
+    .portal section strong { margin: 0; font-size: 28px }
+    .portal section svg { margin-top: 12px }
+    .portal .review-list { padding: 0 16px }
+    .portal li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start }
+    .portal li span { grid-column: 2; margin: 0; justify-self: start }
+}

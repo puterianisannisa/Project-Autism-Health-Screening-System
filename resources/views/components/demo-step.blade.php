@@ -1,35 +1,24 @@
-@props(['step', 'destination', 'label'])
-@if(app()->environment('local', 'testing'))
-    <div class="presentation-step">
-        <span>Demo &middot; {{ $step }} of 6</span>
-        <a href="{{ route($destination) }}">{{ $label }} <span aria-hidden="true">→</span></a>
-    </div>
-    <style>
-        .presentation-step {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 10px 14px;
-            margin: 0 0 18px;
-            background: #e5f5eb;
-            border: 1px solid #bbddca;
-            border-radius: 14px;
-            color: #195244;
-            font: 600 14px/1.4 system-ui, sans-serif;
-        }
-        .presentation-step a {
-            background: #08654e;
-            color: white;
-            padding: 10px 16px;
-            border-radius: 10px;
-            text-decoration: none;
-        }
-        .presentation-step a:hover, .presentation-step a:focus-visible {
-            background: #104539;
-            text-decoration: underline;
-        }
-        @media print { .presentation-step { display: none } }
-    </style>
-@endif
+@props(['destination' => null, 'label' => null, 'step' => null])
+@php($selected = request()->attributes->get('familyChild'))
+@auth
+    @if($selected)
+        <div class="family-bar no-print">
+            <div class="family-identity">
+                <svg aria-hidden="true"><use href="{{ asset('navigator-assets/icons.svg') }}#child"/></svg>
+                <div><strong>{{ $selected->child_name }}</strong><small>{{ $selected->ageLabel() }}</small></div>
+            </div>
+            <x-child-picker />
+            <div class="family-links">
+                @unless(request()->routeIs('notifications'))
+                    <a class="family-bell" href="{{ route('notifications') }}">Notifications</a>
+                @endunless
+                @if($destination && $destination !== 'home')
+                    <a href="{{ route('home') }}">Dashboard</a>
+                @endif
+                @if($destination)
+                    <a class="family-next" href="{{ route($destination) }}">{{ $label }} →</a>
+                @endif
+            </div>
+        </div>
+    @endif
+@endauth

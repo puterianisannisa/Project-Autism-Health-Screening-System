@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Daily Routine · Smart Navigator</title>
+    <title>Edit Daily Routine · AESSS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -24,17 +24,18 @@
             }
         }
     </script>
+    <link rel="stylesheet" href="{{ asset('css/aesss.css') }}">
 </head>
-<body class="bg-mintbg text-slate-800 antialiased py-8 px-4">
+<body data-space="activity" class="bg-mintbg text-slate-800 antialiased py-8 px-4">
     <div class="max-w-2xl mx-auto bg-white p-7 rounded-2xl border border-slate-200/90 shadow-sm space-y-6">
         <div class="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
             <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-forest">Smart Navigator · Parent Space</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-forest">AESSS · {{ request()->attributes->get('familyChild')->child_name }}</p>
                 <h1 class="text-xl font-bold text-slate-900 mt-0.5">Update daily routine</h1>
             </div>
             <a href="{{ route('daily-routines.index') }}"
                class="px-3.5 py-1.5 rounded-xl border border-forest text-forest text-xs font-semibold hover:bg-forest-soft transition">
-                ← Back to checklist
+                ← Back to schedule
             </a>
         </div>
 
@@ -49,7 +50,8 @@
         @endif
 
         <form action="{{ route('daily-routines.update', $dailyRoutine) }}" method="POST" class="space-y-5">
-            @csrf
+
+            @csrf <input type="hidden" name="_child" value="{{ session('child_id') }}">
             @method('PUT')
 
             <div>
@@ -72,17 +74,19 @@
                 </div>
             </div>
 
+            <div><label class="block text-sm font-semibold">Duration (minutes)
+<input class="block mt-2 border rounded-xl p-3 w-full" type="number" name="duration_minutes" min="1" max="720" required value="{{ old('duration_minutes',$dailyRoutine->duration_minutes) }}"></label></div>
             <div>
-                <label class="block text-sm font-semibold text-slate-800 mb-1.5">Repeat schedule *</label>
-                <select name="repeat_type" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-forest">
+                <label for="repeat_type" class="block text-sm font-semibold text-slate-800 mb-1.5">Repeat schedule *</label>
+                <select id="repeat_type" name="repeat_type" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-forest">
                     <option value="daily" @selected(old('repeat_type', $dailyRoutine->repeat_type) === 'daily')>Every day</option>
                     <option value="weekdays" @selected(old('repeat_type', $dailyRoutine->repeat_type) === 'weekdays')>Weekdays (Mon–Fri)</option>
                     <option value="custom" @selected(old('repeat_type', $dailyRoutine->repeat_type) === 'custom')>Custom days</option>
                 </select>
             </div>
 
-            <div class="p-4 rounded-xl bg-mintbg border border-forest-border/70">
-                <label class="block text-sm font-semibold text-slate-800 mb-2">Custom days (used when repeat schedule is custom)</label>
+            <div id="custom-days" class="p-4 rounded-xl bg-mintbg border border-forest-border/70">
+                <p class="text-sm font-semibold text-slate-800 mb-2">Choose one or more days</p>
                 @php $selectedDays = old('repeat_days', $dailyRoutine->repeat_days ?? []); @endphp
                 <div class="flex flex-wrap gap-3.5 text-sm">
                     @foreach (['mon' => 'Mon', 'tue' => 'Tue', 'wed' => 'Wed', 'thu' => 'Thu', 'fri' => 'Fri', 'sat' => 'Sat', 'sun' => 'Sun'] as $key => $label)
@@ -129,7 +133,7 @@
 
                 <div class="pt-1 border-t border-amber-200/70">
                     <label class="inline-flex items-center gap-2 text-sm font-medium cursor-pointer">
-                        <input type="checkbox" name="is_active" value="1"
+                        <input type="hidden" name="is_active" value="0"><input type="checkbox" name="is_active" value="1"
                                @checked(old('is_active', $dailyRoutine->is_active))
                                class="rounded border-slate-300 text-forest focus:ring-forest">
                         <span>Routine is active</span>
@@ -149,5 +153,13 @@
             </div>
         </form>
     </div>
+<script>
+    const repeat = document.getElementById('repeat_type');
+    function showDays() {
+        document.getElementById('custom-days').hidden = repeat.value !== 'custom';
+    }
+    repeat.addEventListener('change', showDays);
+    showDays();
+</script>
 </body>
 </html>

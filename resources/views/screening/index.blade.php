@@ -124,7 +124,7 @@
                                         <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">
                                             {{ ucfirst($risk) }}
                                         </span>
-                                    @elseif(str_contains($risk, 'med'))
+                                    @elseif(in_array($risk,['medium','moderate']))
                                         <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-sun-100 text-amber-800">
                                             {{ ucfirst($risk) }}
                                         </span>
@@ -147,12 +147,12 @@
                                         </a>
                                         @endif
                                         <form action="{{ url('/screening/' . $sid) }}" method="POST" class="inline"
-                                              onsubmit="return confirm('Delete screening session #{{ $sid }}?');">
-                                            @csrf
+                                              onsubmit="return confirm('Remove screening session #{{ $sid }}?');">
+                                            @csrf <input type="hidden" name="_child" value="{{ session('child_id') }}">
                                             @method('DELETE')
                                             <button type="submit"
                                                     class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 hover:bg-red-100 text-red-700 transition">
-                                                Delete
+                                                {{ $status==='completed'?'Archive':'Delete' }}
                                             </button>
                                         </form>
                                     </div>

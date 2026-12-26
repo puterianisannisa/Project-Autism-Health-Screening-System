@@ -53,12 +53,12 @@
             @endif
 
                 <form method="POST" action="{{ route('screening.destroy', $session) }}"
-                      onsubmit="return confirm('Delete screening #{{ $session->screening_id }}?');">
-                    @csrf
+                      onsubmit="return confirm('Remove screening #{{ $session->screening_id }}?');">
+                    @csrf <input type="hidden" name="_child" value="{{ session('child_id') }}">
                     @method('DELETE')
                     <button type="submit"
                             class="inline-flex items-center gap-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold px-4 py-2.5 transition cursor-pointer">
-                        <span>Delete this screening</span>
+                        <span>{{ $session->completion_status==='completed'?'Archive':'Delete' }} this screening</span>
                     </button>
                 </form>
             </div>
@@ -86,7 +86,7 @@
                     <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">
                         {{ $session->risk_level }}
                     </span>
-                @elseif(str_contains(strtolower((string) $session->risk_level), 'med'))
+                @elseif(str_contains(strtolower((string) $session->risk_level), 'mod'))
                 <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-sun-100 text-amber-800">
                     {{ $session->risk_level }}
              </span>
@@ -130,7 +130,7 @@
                     </span>
                     <div class="text-sm text-forest-900 leading-relaxed">
                         <span class="font-semibold">Q{{ $resp->q_no }}:</span>
-                        {{ optional($resp->question)->q_text }}
+                        {{ str_replace('?(', '? (', optional($resp->question)->q_text ?? '') }}
                     </div>
              </div>
 

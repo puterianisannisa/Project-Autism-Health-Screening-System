@@ -90,9 +90,9 @@ class Report extends Model
     public static function nextStepGuidanceForRisk(string $riskLevel): string
     {
         return match ($riskLevel) {
-            'High' => 'Book a developmental evaluation with a pediatrician, KKM clinic, or NGO. Share this report through Next-Step Navigator.',
-            'Moderate' => 'Schedule an M-CHAT-R follow-up review with a healthcare professional and share this report via Next-Step Navigator.',
-            default => 'Continue home observation and repeat screening on schedule. Consult a doctor if new concerns appear.',
+            'High' => 'Several answers suggest a higher likelihood of autism. This is not a diagnosis. Contact your child’s doctor promptly for a developmental evaluation and early intervention referral. You can take this report with you.',
+            'Moderate' => 'Some answers need a closer look. Ask a healthcare professional to review those questions with you in an M-CHAT-R Follow-Up interview. You don’t need to finish a journal first.',
+            default => 'Your answers suggest a low likelihood of autism. If you’re unsure, the optional 14-day journal can help you collect everyday examples. You can speak to your child’s doctor about concerns at any time.',
         };
     }
 

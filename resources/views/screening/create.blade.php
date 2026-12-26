@@ -52,7 +52,7 @@
     @enderror
 
     <form method="POST" action="{{ route('screening.store') }}" novalidate class="space-y-4">
-        @csrf
+        @csrf <input type="hidden" name="_child" value="{{ session('child_id') }}">
 
         @foreach ($questions as $question)
             @php
@@ -67,7 +67,7 @@
                         {{ $qNo }}
                     </span>
                     <legend class="text-sm sm:text-base font-semibold text-forest-900 leading-relaxed">
-                        {{ $question->q_text }}
+                        {{ str_replace('?(', '? (', $question->q_text) }}
                     </legend>
                 </div>
 

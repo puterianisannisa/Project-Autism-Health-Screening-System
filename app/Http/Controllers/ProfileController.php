@@ -8,6 +8,7 @@ use App\Support\BppokuForm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
@@ -54,8 +55,10 @@ class ProfileController extends Controller
     {
         $request->validate(['current_password' => 'required|current_password']);
         $user = $request->user();
+        $paths = Child::where('user_id', $user->id)->get()->flatMap(fn (Child $child) => $child->privatePaths());
         Auth::logout();
         $user->delete();
+        Storage::disk('local')->delete($paths->all());
         $request->session()->invalidate();
 
         return redirect()->route('register')->with('status', 'Your account is deleted.');
@@ -68,7 +71,7 @@ class ProfileController extends Controller
         $child = Child::create($this->childData($request) + ['user_id' => $request->user()->id]);
         session(['child_id' => $child->id]);
 
-        return back()->with('status', 'Child added.');
+        return to_route('screening.create')->with('status', 'Child added.');
     }
 
     public function updateChild(Request $request, int $id)
@@ -81,7 +84,12 @@ class ProfileController extends Controller
 
     public function destroyChild(Request $request, int $id)
     {
-        $this->ownChild($request, $id)->delete();
+        $child = $this->ownChild($request, $id);
+        $paths = $child->privatePaths();
+        $child->delete();
+        Storage::disk('local')->delete($paths);
+
+        session()->forget('child_id');
 
         return back()->with('status', 'Child deleted.');
     }
@@ -90,7 +98,15 @@ class ProfileController extends Controller
     {
         session(['child_id' => $this->ownChild($request, (int) $request->input('child_id'))->id]);
 
-        return back();
+        $destination = $request->input('destination');
+        if (in_array($destination, ['home', 'daily-routines.index', 'screening.index', 'reporting.index', 'notifications', 'navigator.page'], true)) {
+            $view = $request->input('view');
+            $keepView = $destination === 'daily-routines.index' && in_array($view, ['schedule', 'checklist', 'plan', 'progress'], true);
+
+            return to_route($destination, $keepView ? ['view' => $view] : []);
+        }
+
+        return $request->boolean('dashboard') ? to_route('home') : back();
     }
 
     // BPPOKU Bahagian A: one for each child

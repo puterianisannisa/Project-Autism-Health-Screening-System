@@ -1,9 +1,13 @@
+@php
+    $sections = ['plan'=>'Build schedule','schedule'=>'Schedule','checklist'=>'Checklist','progress'=>'Progress'];
+    $mode = in_array(request('view'),array_keys($sections),true) ? request('view') : 'schedule';
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Routines · Smart Navigator</title>
+    <title>{{ $sections[$mode] }} · AESSS Daily Routines</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -27,11 +31,20 @@
             }
         }
     </script>
+    <style>
+        aside nav a[aria-current] { background:#14533c; color:white; box-shadow:inset 4px 0 #ffd96a; }
+        #my-routines-list { overflow-wrap:anywhere; }
+        @media(max-width:640px){#my-routines-list .divide-y > div { flex-wrap:wrap; padding:16px }}
+        aside nav a, aside a[href] { color:white; }
+        .timing { flex-wrap:wrap; }
+        @media(max-width:640px){header, #my-routines-list > div > div {flex-wrap:wrap}}
+    </style>
+    <link rel="stylesheet" href="{{ asset('css/aesss.css') }}">
 </head>
-<body class="bg-mintbg text-slate-800 antialiased">
+<body data-space="routine" class="bg-mintbg text-slate-800 antialiased">
     <div class="min-h-screen flex">
         {{-- Left Forest Green Sidebar (Smart Navigator Parent Space) --}}
-        <aside class="w-60 shrink-0 bg-forest-sidebar text-white flex flex-col justify-between py-5 px-3 select-none">
+        <aside class="hidden lg:flex lg:sticky lg:top-0 lg:h-screen overflow-y-auto w-60 shrink-0 bg-forest-sidebar text-white flex-col justify-between py-5 px-3 select-none">
             <div class="space-y-6">
                 {{-- Brand Header --}}
                 <div class="px-2 flex items-center gap-3">
@@ -42,49 +55,49 @@
                         </svg>
                     </div>
                     <div class="leading-tight">
-                        <div class="font-bold text-base tracking-tight text-white">Smart Navigator</div>
-                        <div class="text-[10px] font-semibold tracking-widest uppercase text-emerald-100/80">Parent Space</div>
+                        <div class="font-bold text-base tracking-tight text-white">AESSS</div>
+                        <div class="text-[10px] font-semibold tracking-widest uppercase text-emerald-100/80">Daily routines</div>
                     </div>
                 </div>
 
                 {{-- Navigation Links --}}
                 <nav class="space-y-1 text-sm font-medium">
-                    <a href="{{ route('daily-routines.index') }}"
-                       title="Overview (connects to teammate Overview route once merged)"
+                    <a href="{{ route('daily-routines.index') }}" @if($mode==='schedule') aria-current="page" @endif
+                       title="Recurring schedule"
                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-50/90 hover:bg-white/10 transition">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"></path>
                         </svg>
-                        <span>Overview</span>
+                        <span>Schedule</span>
                     </a>
 
-                    <a href="{{ route('daily-routines.index') }}"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-forest-active text-white font-semibold shadow-sm">
+                    <a href="{{ route('daily-routines.index',['view'=>'plan']) }}" @if($mode==='plan') aria-current="page" @endif
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-white hover:bg-white/10">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
-                        <span>Daily routine</span>
+                        <span>Build schedule</span>
                     </a>
 
-                    <a href="#my-routines-list"
+                    <a href="{{ route('daily-routines.index',['view'=>'checklist']) }}#my-routines-list" @if($mode==='checklist') aria-current="page" @endif
                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-50/90 hover:bg-white/10 transition">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
                         </svg>
-                        <span>My List</span>
+                        <span>Checklist</span>
                     </a>
 
-                    <a href="{{ route('daily-routines.index') }}"
-                       title="Daily check-in (connects to teammate check-in route once merged)"
+                    <a href="{{ route('daily-routines.index',['view'=>'progress']) }}" @if($mode==='progress') aria-current="page" @endif
+                       title="Routine progress"
                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-50/90 hover:bg-white/10 transition">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                         </svg>
-                        <span>Daily check-in</span>
+                        <span>Progress</span>
                     </a>
 
                     @php $totalAlerts = count($beforeDueAlerts) + count($overdueAlerts); @endphp
-                    <a href="#routine-alerts"
+                    <a href="{{ route('daily-routines.index') }}#routine-alerts"
                        class="flex items-center justify-between px-3 py-2.5 rounded-xl text-emerald-50/90 hover:bg-white/10 transition">
                         <span class="flex items-center gap-3">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -102,60 +115,37 @@
             </div>
 
             {{-- Bottom Back Link --}}
-            <div class="pt-4 border-t border-white/15 px-2">
-                <a href="{{ route('daily-routines.index') }}" class="inline-flex items-center gap-2 text-xs font-medium text-emerald-100/90 hover:text-white transition">
-                    <span>← Back to routines</span>
-                </a>
-            </div>
         </aside>
 
         {{-- Right Main Area --}}
         <div class="flex-1 flex flex-col min-w-0">
             {{-- Top Context Strip --}}
-            <header class="bg-mintbg border-b border-forest-border/70 px-8 py-3.5 flex items-center justify-between gap-4">
-                <div class="flex items-center gap-3 text-sm">
-                    <div class="w-8 h-8 rounded-full bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-800 font-bold text-xs">
-                        {{ strtoupper(substr(Auth::user()->name ?? 'P', 0, 1)) }}
-                    </div>
-                    <span class="font-semibold text-slate-800">
-                        {{ Auth::user()->name ?? 'Parent Space' }}
-                    </span>
-                    <span class="text-slate-300">|</span>
-                    <span class="px-3 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-600">
-                        {{ now()->format('l, j M Y') }}
-                    </span>
-                </div>
 
-                <div class="flex items-center gap-2.5">
-                    <a href="{{ route('daily-routines.index') }}"
-                       class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
-                        <span>↻ Refresh routines</span>
-                    </a>
-                    <a href="{{ route('daily-routines.create') }}"
-                       class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-forest text-white text-xs font-semibold hover:bg-forest-dark transition shadow-sm">
-                        <span>+ Add routine</span>
-                    </a>
-                </div>
-            </header>
 
             {{-- Main Content Canvas --}}
-            <main class="flex-1 px-8 py-7 max-w-6xl w-full mx-auto space-y-6">
-                <x-demo-step step="5" destination="navigator.page" label="Next · Smart Next Step Navigator" />
-                {{-- Page Title Row --}}
+            <main class="flex-1 px-4 sm:px-8 py-7 max-w-6xl w-full mx-auto space-y-6">
+                <x-demo-step step="5" destination="navigator.page" label="Smart Navigator" />
+                <p class="family-date">{{ Auth::user()->name }} · {{ now()->format('l, j M Y') }}</p>
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h1 class="text-2xl font-bold tracking-tight text-slate-900">My Routines</h1>
+                        <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ ['plan'=>'Plan a daily routine','schedule'=>'My routines','checklist'=>'Today’s checklist','progress'=>'Routine progress'][$mode] }}</h1>
                         <p class="text-sm text-slate-600 mt-0.5">
-                            View your list of routines for the day, check off completed tasks, and keep reminders on track.
+                            {{ ['plan'=>'Choose activities and set times that work for your family.','schedule'=>'Manage repeating activities, reminders and task details.','checklist'=>'Tick an activity when it’s done. Tap again to undo.','progress'=>'Review today’s activities and see how the week is going.'][$mode] }}
                         </p>
                     </div>
-                    <a href="{{ route('daily-routines.create') }}"
-                       class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-forest text-forest text-sm font-semibold bg-white hover:bg-forest-soft transition">
-                        <span>Configure new routine →</span>
-                    </a>
+                    @if($mode==='schedule')
+                        <a href="{{ route('daily-routines.create') }}" class="bg-forest text-white font-semibold px-5 py-3 rounded-xl">+ Custom activity</a>
+                    @elseif($mode==='checklist')
+                        <a href="{{ route('daily-routines.index') }}" class="text-forest font-semibold">Edit schedule →</a>
+                    @endif
                 </div>
 
-                {{-- Flash Success Message --}}
+                <nav class="grid grid-cols-2 text-center lg:hidden gap-2" aria-label="Routine views">
+                    @foreach($sections as $key=>$title)
+                        <a href="{{ route('daily-routines.index',['view'=>$key]) }}" @if($key===$mode) aria-current="page" @endif
+                           class="rounded-full text-sm px-2 py-2 font-semibold {{ $key===$mode?'bg-forest text-white':'bg-white text-forest hover:bg-forest-soft' }}">{{ $title }}</a>
+                    @endforeach
+                </nav>
                 @if (session('success'))
                     <div class="px-4 py-3 rounded-2xl bg-forest-soft border border-forest-border text-forest-dark text-sm font-medium flex items-center gap-2.5">
                         <span class="w-5 h-5 rounded-full bg-forest text-white text-xs flex items-center justify-center font-bold">✓</span>
@@ -163,7 +153,13 @@
                     </div>
                 @endif
 
-                {{-- Before-Due & Overdue Alert Cards --}}
+                @if($mode==='plan')
+                    @include('daily-routines.planner')
+                @elseif($mode==='progress')
+                    @include('daily-routines.progress')
+                @elseif($mode==='checklist')
+                    @include('daily-routines.checklist')
+                @else
                 <div id="routine-alerts" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {{-- Before-Due Card (Warm Sand / Reminder Tone) --}}
                     <div class="rounded-2xl bg-sand border border-amber-200/80 p-5 flex flex-col justify-between gap-3">
@@ -226,48 +222,38 @@
                     </div>
                 </div>
 
-                {{-- My Routines List Card --}}
-                @php
-                    $completedCount = $routines->where('is_completed', true)->count();
-                    $totalCount = $routines->count();
-                @endphp
+
                 <section id="my-routines-list" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                     <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-lg font-bold text-slate-900">My Routines</h2>
+                            <h2 class="text-lg font-bold text-slate-900">Recurring schedule</h2>
                             <p class="text-xs text-slate-500 mt-0.5">
-                                {{ $completedCount }} of {{ $totalCount }} routines completed today
+                                {{ $routines->count() }} activities · {{ $due->count() }} scheduled today
                             </p>
                         </div>
-                        <a href="{{ route('daily-routines.create') }}"
-                           class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-dark transition">
-                            <span>+ Add routine</span>
-                        </a>
+                        <div class="flex gap-4 items-center flex-wrap">
+                            <a class="font-semibold text-forest" href="{{ route('daily-routines.index',['view'=>'plan']) }}">Build schedule</a>
+                            <a class="bg-forest text-white font-semibold px-4 py-2 rounded-xl" href="{{ route('daily-routines.index',['view'=>'checklist']) }}">Open checklist →</a>
+                        </div>
                     </div>
 
                     <div class="divide-y divide-slate-100">
                         @forelse ($routines as $routine)
                             <div class="px-6 py-4 flex items-center justify-between gap-4 hover:bg-mintbg/60 transition">
                                 <div class="flex items-start gap-3.5 min-w-0">
-                                    {{-- Completion Toggle Form --}}
-                                    <form action="{{ route('daily-routines.toggle', $routine) }}" method="POST" class="pt-0.5">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit"
-                                                title="{{ $routine->is_completed ? 'Mark as pending' : 'Mark as completed' }}"
-                                                class="w-6 h-6 rounded-lg border flex items-center justify-center text-xs font-bold transition {{ $routine->is_completed ? 'bg-forest border-forest text-white' : 'bg-white border-slate-300 text-transparent hover:border-forest' }}">
-                                            ✓
-                                        </button>
-                                    </form>
+                                    <div class="rounded-xl text-center px-3 py-2 bg-forest-soft text-forest-dark shrink-0">
+                                        <strong class="block">{{ \Carbon\Carbon::parse($routine->scheduled_time)->format('g:i A') }}</strong>
+                                        <span class="text-xs">{{ $routine->duration_minutes }} min</span>
+                                    </div>
 
                                     <div class="min-w-0">
                                         <div class="flex items-center gap-2 flex-wrap">
-                                            <span class="font-semibold text-base {{ $routine->is_completed ? 'line-through text-slate-400' : 'text-slate-900' }}">
+                                            <span class="font-semibold text-base text-slate-900">
                                                 {{ $routine->title }}
                                             </span>
-                                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-forest-soft text-forest-dark">
-                                                {{ \Carbon\Carbon::parse($routine->scheduled_time)->format('g:i A') }}
-                                            </span>
+                                            @if($routine->startsLater())
+                                                <span class="rounded-full bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1">Starts tomorrow</span>
+                                            @endif
                                             @if ($routine->category)
                                                 <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
                                                     {{ $routine->category }}
@@ -289,11 +275,10 @@
                                             · Overdue alert: <span class="font-medium text-slate-700">{{ $routine->notify_overdue_enabled ? '+' . $routine->overdue_after_minutes . 'm' : 'Off' }}</span>
                                         </p>
 
-                                        @if ($routine->notes)
-                                            <p class="text-xs text-slate-600 mt-1.5 bg-slate-50 px-3 py-1.5 rounded-lg inline-block">
-                                                {{ $routine->notes }}
-                                            </p>
-                                        @endif
+                                        <details class="text-sm mt-2">
+                                            <summary class="cursor-pointer text-forest font-semibold"><span class="inline-flex justify-center items-center border border-current rounded-full h-5 w-5">i</span> Task details</summary>
+                                            <p class="mt-2 rounded-xl bg-forest-soft p-4 whitespace-pre-line">{{ $routine->notes ?: 'Show your child what comes next. Break the activity into small steps and allow time for a break.' }}</p>
+                                        </details>
                                     </div>
                                 </div>
 
@@ -305,7 +290,7 @@
                                     </a>
                                     <form action="{{ route('daily-routines.destroy', $routine) }}" method="POST"
                                           onsubmit="return confirm('Delete this daily routine?');">
-                                        @csrf
+                                        @csrf <input type="hidden" name="_child" value="{{ session('child_id') }}">
                                         @method('DELETE')
                                         <button type="submit"
                                                 class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition">
@@ -316,15 +301,13 @@
                             </div>
                         @empty
                             <div class="p-10 text-center space-y-3">
-                                <p class="text-sm font-medium text-slate-600">No routines in My Routines yet.</p>
-                                <a href="{{ route('daily-routines.create') }}"
-                                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-dark transition">
-                                    + Add your first routine
-                                </a>
+                                <p class="text-slate-600">No activities scheduled yet.</p>
+                                <a class="inline-flex font-bold text-forest" href="{{ route('daily-routines.index',['view'=>'plan']) }}">Choose suggested activities →</a>
                             </div>
                         @endforelse
                     </div>
                 </section>
+                @endif
             </main>
         </div>
     </div>

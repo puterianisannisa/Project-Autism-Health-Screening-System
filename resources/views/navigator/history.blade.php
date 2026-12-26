@@ -7,13 +7,13 @@
         @foreach($receipt['items'] as $item)<li>{{ $item }}</li>@endforeach
         @isset($receipt['filename'])<li>Attachment · {{ $receipt['filename'] }}</li>@endisset
     </ul>
-    <p class="muted">Select Next day to receive a sample reply. No information left the prototype.</p>
+    <p class="muted">Return tomorrow to receive a sample reply. No information left the prototype.</p>
     <form method="dialog"><button autofocus>View sharing history</button></form>
 </dialog>
 <script>const receiptDialog=document.getElementById('sent');receiptDialog.close();receiptDialog.showModal();</script>
 @endif
 <div class="spread"><h1>Sharing history</h1><a href="{{ $url('support') }}">Share with a clinic →</a></div>
-<p>Adam Tan · Simulated submissions for this scenario. All times are Malaysia time.</p>
+<p>{{ $child->child_name }} · Simulated submissions for this screening. All times are Malaysia time.</p>
 @forelse($shares as $key=>$share)
 @php
     $place=$share['clinic'];
@@ -42,18 +42,18 @@
     @isset($share['sample'])
     <details><summary>View attachment</summary>
     @isset($share['id'])
-    @php($preview=route('navigator.sample',['place'=>$key,'preview'=>$share['id']]))
+    @php($preview=route('navigator.sample',['screen'=>$case->screening_id,'place'=>$key,'preview'=>$share['id']]))
     @if(str_ends_with($share['sample'],'.mp4'))<video class="preview" controls preload="none" src="{{ $preview }}"></video>
     @else<img loading="lazy" class="preview" src="{{ $preview }}" alt="Shared picture">@endif
     @endisset
-    <a href="{{ route('navigator.sample',$key) }}">Download attachment</a></details>
+    <a href="{{ route('navigator.sample',['place'=>$key,'screen'=>$case->screening_id]) }}">Download attachment</a></details>
     @endisset
     @endif
     @if(isset($share['reply']))<a href="{{ $url('feedback') }}#feedback-{{ $share['id'] }}">Read clinic feedback →</a>
-    @elseif(!$revoked && isset($share['sent']))<p class="muted">Awaiting feedback · Next demo day</p>@endif
+    @elseif(!$revoked && isset($share['sent']))<p class="muted">Simulated reply expected tomorrow</p>@endif
     @if($revoked)<p>Access ended {{ $share['revoked'] }} MYT</p>
     @else
-    <form class="line" method="post" action="{{ route('navigator.support',$place) }}" onsubmit="return confirm('Revoke consent and remove the attachment?')">@csrf
+    <form class="line" method="post" action="{{ route('navigator.support',$place) }}" onsubmit="return confirm('Revoke consent and remove the attachment?')">@csrf <input type="hidden" name="_child" value="{{ session('child_id') }}"><input type="hidden" name="screen" value="{{ $case->screening_id }}">
         <input type="hidden" name="receipt" value="{{ $key }}">
         <button class="danger" name="action" value="revoke">Revoke consent</button>
     </form>

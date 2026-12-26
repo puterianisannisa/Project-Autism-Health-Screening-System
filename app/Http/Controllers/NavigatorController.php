@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\NavigatorCase;
+use App\Models\ScreeningSession;
+use App\Services\FamilyData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -16,92 +19,35 @@ class NavigatorController extends Controller
 {
     private function current(): NavigatorCase
     {
-        abort_unless(app()->environment('local', 'testing'), 404);
-        $owner = session('navigator_owner') ?? request()->cookie('navigator_demo') ?? Str::uuid()->toString();
-        if (! request()->cookie('navigator_demo')) {
-            cookie()->queue('navigator_demo', $owner, 60 * 24 * 30);
-        }
-        session(['navigator_owner' => $owner]);
-        $scenario = session('navigator_scenario', 'active');
-        $initial = config("navigator.scenarios.$scenario")[3];
-        $case = NavigatorCase::firstOrCreate(compact('owner', 'scenario'), [
-            'started' => $initial ? today('Asia/Kuala_Lumpur')->subDays($initial - 1)->toDateString() : null,
-        ]);
-        if ($case->wasRecentlyCreated) {
-            $case->refresh();
-            for ($day = 1; $day < $initial; $day++) {
-                if ($day === 4 && $scenario === 'active') {
-                    continue;
-                }
-                $answers = [];
-                foreach ($case->questions($day) as $id) {
-                    $answers[$id] = ['value' => $id % 4 === 1 ? 'No' : 'Yes', 'confidence' => $day === 3 && $id === 4 ? 'Low' : 'High'];
-                }
-                $case->entries()->create(['day' => $day, 'answers' => $answers, 'note' => $day === 1 ? 'We played with blocks after breakfast.' : null, 'concern' => $scenario === 'concern' && $day === 5]);
-                $case->unsetRelation('entries');
-            }
-        }
+        $child = request()->attributes->get('familyChild');
+        $id = request()->integer('screen') ?: FamilyData::latest($child)?->screening_id;
+        $case = NavigatorCase::where('child_id', $child->id)->where('screening_id', $id)->firstOrFail();
+        FamilyData::refresh($case);
 
         return $case;
     }
 
-    public function advance(Request $r): RedirectResponse
-    {
-        $case = $this->current();
-        $day = $case->day();
-        $journal = $day >= 1 && $day <= 14 && $case->entries->count() < 14;
-        $pending = $case->awaitingFeedback();
-        abort_unless(($journal || $pending->isNotEmpty())
-            && $r->integer('day') === $day && $r->input('scenario') === $case->scenario, 409);
-        $requests = $case->requests ?? [];
-        $received = [];
-        foreach ($pending as $key => $share) {
-            $requests[$key]['reply'] = $case->simulatedReply($share);
-            $received[$share['id']] = config('navigator.places.'.$share['clinic'].'.0');
-        }
-        if ($case->demo_offset < 255) {
-            $case->demo_offset++;
-        }
-        if ($received) {
-            $case->requests = $requests;
-        }
-        $case->save();
-        if ($received) {
-            return to_route('navigator.page', 'feedback')->with('received', $received);
-        }
-
-        return to_route('navigator.page', $day === 14 ? 'journal' : 'overview')
-            ->with('message', $day === 14 ? 'Demo complete. Your summary is ready.' : 'Demo advanced to day '.($day + 1).'. Check Notifications for reminders.');
-    }
-
-    public function reset(Request $r): RedirectResponse
-    {
-        $case = $this->current();
-        abort_unless($r->integer('case_id') === $case->id && $r->boolean('confirm'), 409);
-        $files = collect($case->requests ?? [])->pluck('sample')->filter()->all();
-        $case->delete();
-        if ($files) {
-            Storage::disk('local')->delete($files);
-        }
-        session()->forget(['receipt', 'received']);
-
-        return to_route('navigator.page')->with('message', 'Demo reset to the starting state for this scenario.');
-    }
-
-    public function scenario(Request $r): RedirectResponse
-    {
-        $data = $r->validate(['scenario' => ['required', Rule::in(array_keys(config('navigator.scenarios')))]]);
-        session(['navigator_scenario' => $data['scenario']]);
-
-        return to_route('navigator.page');
-    }
-
-    public function show(Request $r, string $page = 'overview'): View|Response
+    public function show(Request $r, string $page = 'overview'): View|Response|RedirectResponse
     {
         abort_unless(in_array($page, ['overview', 'journal', 'check-in', 'support', 'alerts', 'report', 'dashboard', 'history', 'feedback']), 404);
+        if (! $r->integer('screen') && ! FamilyData::latest($r->attributes->get('familyChild'))) {
+            return to_route('screening.index')->with('success', 'Complete a screening to open your Navigator.');
+        }
+        if ($page === 'dashboard') {
+            return to_route('home');
+        }
         $case = $this->current();
+        if ($page === 'report') {
+            return to_route('reporting.show', DB::table('family_reports')->where('screening_id', $case->screening_id)->firstOrFail()->id);
+        }
+        $child = $r->attributes->get('familyChild');
+        $screen = ScreeningSession::where('child_id', $child->id)->findOrFail($case->screening_id);
         $day = $case->day();
         $logs = $case->entries->keyBy('day');
+        if ($page === 'check-in' && ! $r->has('day') && ($day < 1 || $day > 14)) {
+            return to_route('navigator.page', ['page' => $day > 14 ? 'journal' : 'overview', 'screen' => $case->screening_id]);
+        }
+
         $edit = $r->integer('day', $day);
         $entry = $logs->get($edit);
         if ($page === 'check-in') {
@@ -109,15 +55,17 @@ class NavigatorController extends Controller
         }
         $ids = $page === 'check-in' ? ($entry ? array_keys($entry->answers) : $case->questions($edit)) : [];
         $alerts = $case->alerts();
-        $unread = $alerts->except($case->seen ?? [])->count();
-        [$label,$risk,$score] = config('navigator.scenarios.'.$case->scenario);
+        $read = DB::table('family_reads')->where('child_id', $child->id)->pluck('event');
+        $case->seen = $alerts->keys()->filter(fn ($id) => $read->contains('case-'.$case->id.'-'.$id))->values()->all();
+        $unread = $alerts->except($case->seen)->count();
+        [$label,$risk,$score] = ['Screening', $screen->risk_level, $screen->total_score];
         $concern = $logs->contains('concern', true);
         $finished = $day > 14 || $logs->count() === 14;
         $answers = $logs->flatMap(fn ($log) => array_values($log->answers));
 
         $summary = $page === 'journal' ? $case->journalSummary() : [];
         $shares = collect($case->requests ?? [])->map(fn ($item, $key) => $item + ['clinic' => $key])->reverse()->sortByDesc('sent');
-        $data = compact('case', 'day', 'page', 'logs', 'entry', 'ids', 'edit', 'alerts', 'unread', 'label', 'risk', 'score', 'concern', 'finished', 'answers', 'summary', 'shares');
+        $data = compact('child', 'case', 'day', 'page', 'logs', 'entry', 'ids', 'edit', 'alerts', 'unread', 'label', 'risk', 'score', 'concern', 'finished', 'answers', 'summary', 'shares');
         if ($page === 'journal' && $day && $r->boolean('download')) {
             return response()->view('navigator.download', $data, 200, [
                 'Content-Disposition' => 'attachment; filename="observation-summary.html"',
@@ -135,7 +83,7 @@ class NavigatorController extends Controller
         $case->started = today('Asia/Kuala_Lumpur')->toDateString();
         $case->save();
 
-        return to_route('navigator.page', 'check-in');
+        return to_route('navigator.page', ['page' => 'check-in', 'screen' => request()->integer('screen')]);
     }
 
     public function record(Request $r, int $day): RedirectResponse
@@ -157,14 +105,14 @@ class NavigatorController extends Controller
         }
         $case->entries()->updateOrCreate(['day' => $day], ['answers' => $answers, 'note' => $data['note'] ?? null, 'concern' => $r->boolean('concern')]);
 
-        return to_route('navigator.page', $entry && ! $r->boolean('concern') ? 'journal' : 'overview')->with('message', 'Day '.$day.' saved. Your journal is up to date.');
+        return to_route('navigator.page', ['page' => $entry && ! $r->boolean('concern') ? 'journal' : 'overview', 'screen' => $case->screening_id])->with('message', 'Day '.$day.' saved. Your journal is up to date.');
     }
 
     public function remove(int $day): RedirectResponse
     {
         $this->current()->entries()->where('day', $day)->firstOrFail()->delete();
 
-        return to_route('navigator.page', 'journal')->with('message', 'Entry removed.');
+        return to_route('navigator.page', ['page' => 'journal', 'screen' => request()->integer('screen')])->with('message', 'Entry removed.');
     }
 
     public function support(Request $r, string $place): RedirectResponse
@@ -207,7 +155,9 @@ class NavigatorController extends Controller
             $share['sent'] = $sent->timestamp;
             $share['at'] = $sent->format('d M Y H:i');
             if (in_array('Screening report', $share['items'])) {
-                [,$likelihood,$score] = config('navigator.scenarios.'.$case->scenario);
+                $screen = ScreeningSession::findOrFail($case->screening_id);
+                $likelihood = $screen->risk_level;
+                $score = $screen->total_score;
                 $share['report'] = compact('likelihood', 'score');
             }
             if (in_array('Observation summary', $share['items'])) {
@@ -234,13 +184,13 @@ class NavigatorController extends Controller
         $case->requests = $requests;
         $case->save();
         if ($action === 'share') {
-            return to_route('navigator.page', 'history')->with('receipt', $share);
+            return to_route('navigator.page', ['page' => 'history', 'screen' => request()->integer('screen')])->with('receipt', $share);
         }
         if ($action === 'revoke') {
-            return to_route('navigator.page', 'history')->with('message', 'Consent revoked. The receipt remains in your history.');
+            return to_route('navigator.page', ['page' => 'history', 'screen' => request()->integer('screen')])->with('message', 'Consent revoked. The receipt remains in your history.');
         }
 
-        return to_route('navigator.page', 'support')->with('message', match ($action) {
+        return to_route('navigator.page', ['page' => 'support', 'screen' => request()->integer('screen')])->with('message', match ($action) {
             'save' => 'Saved to your list.','remove' => 'Removed from your list.', 'revoke' => 'Consent revoked.'
         });
     }
@@ -263,6 +213,9 @@ class NavigatorController extends Controller
     {
         $case = $this->current();
         if ($r->input('action') === 'read') {
+            foreach ($case->alerts()->keys() as $id) {
+                DB::table('family_reads')->insertOrIgnore(['child_id' => $case->child_id, 'event' => 'case-'.$case->id.'-'.$id]);
+            }
             $case->seen = array_values(array_unique([...($case->seen ?? []), ...$case->alerts()->keys()->all()]));
         } else {
             $r->validate(['time' => 'required|date_format:H:i']);
@@ -270,6 +223,6 @@ class NavigatorController extends Controller
         }
         $case->save();
 
-        return to_route('navigator.page', 'alerts')->with('message', 'Updated.');
+        return to_route('navigator.page', ['page' => 'alerts', 'screen' => request()->integer('screen')])->with('message', 'Updated.');
     }
 }

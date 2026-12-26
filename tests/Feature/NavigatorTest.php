@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Child;
 use App\Models\NavigatorCase;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -12,130 +14,90 @@ class NavigatorTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_next_day_replies_and_scoped_reset(): void
+    protected function setUp(): void
     {
-        Storage::fake('local');
-        $send = ['action' => 'share', 'items' => ['Screening report'], 'consent' => 'on'];
-        $this->post('/navigator/support/indah', $send);
-        $this->post('/navigator/scenario', ['scenario' => 'high']);
-        $this->post('/navigator/support/kempas', $send);
-        $this->post('/navigator/support/pelangi', $send);
-        $this->post('/navigator/support/pelangi', ['action' => 'revoke']);
-        $this->post('/navigator/support/larkin', $send + ['sample' => UploadedFile::fake()->create('demo.mp4', 10, 'video/mp4')]);
-        $this->get('/navigator/history')->assertSee('2 clinic replies')->assertSee('Next day');
-        $this->post('/navigator/advance', ['scenario' => 'high', 'day' => 0])->assertRedirect('/navigator/feedback');
-        $this->get('/navigator/feedback')->assertSee('New clinic feedback')->assertSee('Klinik Kesihatan Larkin')->assertSee('Klinik Kesihatan Kempas')->assertDontSee('Southern Child')->assertSee('Prompt evaluation recommended');
-        $this->get('/navigator/alerts')->assertSee('New demo feedback from Klinik Kesihatan Larkin');
-        $this->post('/navigator/advance', ['scenario' => 'high', 'day' => 0])->assertStatus(409);
-        $id = NavigatorCase::where('scenario', 'high')->first()->id;
-        $this->post('/navigator/reset', ['case_id' => $id])->assertStatus(409);
-        $this->post('/navigator/reset', ['case_id' => $id, 'confirm' => 1])->assertRedirect();
-        $this->assertEmpty(Storage::disk('local')->allFiles());
-        $this->get('/navigator/history')->assertSee('No submissions yet');
-        $this->get('/navigator/alerts')->assertDontSee('New demo feedback');
-        $this->post('/navigator/scenario', ['scenario' => 'active']);
-        $this->post('/navigator/advance', ['scenario' => 'active', 'day' => 5])->assertRedirect('/navigator/feedback');
-        $this->get('/navigator/feedback')->assertSee('Klinik Kesihatan Bukit Indah');
-        $this->post('/navigator/advance', ['scenario' => 'active', 'day' => 6])->assertSessionMissing('received');
+        parent::setUp();
+        $user = User::factory()->create(['role' => 'parent', 'contact_no' => '123', 'relationship' => 'Mother']);
+        Child::create(['user_id' => $user->id, 'child_name' => 'Lily', 'gender' => 'female', 'birth_date' => '2024-08-10']);
+        $this->actingAs($user)->withSession(['child_id' => 1]);
+        $this->post('/screening', ['action' => 'submit', 'answers' => array_replace(array_fill(1, 20, '1'), [2 => '0', 5 => '0', 12 => '0'])]);
     }
 
-    public function test_parent_receives_itemised_receipts_and_sample_feedback(): void
+    public function test_real_dates_repeats_and_observations(): void
     {
-        Storage::fake('local');
-        $file = UploadedFile::fake()->createWithContent('picture.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='));
-        $this->post('/navigator/support/larkin', ['action' => 'share', 'items' => ['Screening report'], 'sample' => $file, 'consent' => 'on'])->assertRedirect('/navigator/history');
-        $this->get('/navigator/history')->assertOk()->assertSee('Sent successfully')->assertSee('picture.png')->assertSee('M-CHAT-R 1/20')->assertDontSee('Demo inbox');
-        $id = NavigatorCase::first()->requests['larkin']['id'];
-        $this->get('/navigator/inbox')->assertNotFound();
-        $this->post('/navigator/inbox/larkin/reply')->assertNotFound();
-        $this->get('/navigator/feedback')->assertOk()->assertSee('Dr Aina Rahman')->assertSee('View clinic details')->assertSee('Appointment recommended')->assertSee('No extra appointment suggested');
-        $this->post('/navigator/support/larkin', ['action' => 'share', 'items' => ['Observation summary'], 'consent' => 'on'])->assertSessionHasNoErrors();
-        $this->get('/navigator/history')->assertSee('picture.png')->assertSee('View shared observations')->assertSee('Sent successfully');
-        $this->get('/navigator/sample/'.$id.'?preview='.$id)->assertOk()->assertHeader('content-type', 'image/png');
-        $this->post('/navigator/support/larkin', ['action' => 'revoke', 'receipt' => $id]);
-        $this->get('/navigator/history')->assertSee('Revoked')->assertSee('View shared observations')->assertDontSee('Sent successfully');
-        $this->get('/navigator/sample/'.$id)->assertNotFound();
-    }
-
-    public function test_demo_advance_and_summary(): void
-    {
-        $this->post('/navigator/scenario', ['scenario' => 'new']);
-        $this->post('/navigator/start');
-        $this->post('/navigator/entry/1', ['answers' => [['value' => 'No', 'confidence' => 'Low'], ['value' => 'No opportunity']]])->assertSessionHasNoErrors();
-        $this->post('/navigator/advance', ['day' => 1, 'scenario' => 'new'])->assertRedirect();
-        $this->post('/navigator/advance', ['day' => 1, 'scenario' => 'new'])->assertStatus(409);
-        $this->get('/navigator/check-in')->assertSee('Day 2 of 14')->assertSee('Revisit');
-        $this->get('/navigator/alerts')->assertSee('An uncertain observation')->assertSee('Your daily check-in');
-        $this->get('/navigator/journal')->assertSee('Social interaction')->assertSee('0 yes · 1 no · 0 no opportunity')->assertSee('2 questions remain');
-        $this->get('/navigator/journal?download=1')->assertDownload('observation-summary.html');
-        for ($i = 2; $i <= 14; $i++) {
-            $this->post('/navigator/advance', ['day' => $i, 'scenario' => 'new'])->assertRedirect();
-        }
-        $this->get('/navigator/alerts')->assertSee('Your 14-day summary is ready');
-        $this->get('/navigator/journal')->assertSee('Final summary')->assertDontSee('Next day');
-        $this->post('/navigator/advance', ['day' => 15, 'scenario' => 'new'])->assertStatus(409);
-        $this->post('/navigator/scenario', ['scenario' => 'complete']);
-        $this->get('/navigator/journal')->assertSee('Worth discussing')->assertSee('14/14');
-    }
-
-    public function test_demo_attachment_is_private_and_revocable(): void
-    {
-        Storage::fake('local');
-        $file = UploadedFile::fake()->create('demo.mp4', 20, 'video/mp4');
-        $this->post('/navigator/support/larkin', ['action' => 'share', 'items' => ['Screening report'], 'sample' => $file, 'consent' => 'on'])->assertSessionHasNoErrors();
-        $this->get('/navigator/sample/larkin')->assertDownload();
-        $this->get('/navigator/sample/kempas')->assertNotFound();
-        $this->post('/navigator/support/larkin', ['action' => 'revoke']);
-        $this->get('/navigator/sample/larkin')->assertNotFound();
-        $this->assertEmpty(Storage::disk('local')->allFiles());
-    }
-
-    public function test_first_visit_shows_reminder_and_revisit(): void
-    {
-        $this->get('/navigator')->assertOk()->assertSee('20:00')->assertSee('Revisit an observation');
-        $this->get('/navigator/alerts')->assertSee('Yesterday was missed');
-    }
-
-    public function test_every_scenario_loads(): void
-    {
-        foreach (config('navigator.scenarios') as $key => $scenario) {
-            $this->post('/navigator/scenario', ['scenario' => $key])->assertRedirect();
-            $this->get('/navigator')->assertOk()->assertSee($scenario[1].' likelihood');
-            $this->get('/navigator/journal')->assertOk();
-        }
-        foreach (['support', 'alerts', 'dashboard', 'report'] as $page) {
-            $this->get('/navigator/'.$page)->assertOk();
-        }
-    }
-
-    public function test_repeats_and_crud(): void
-    {
-        $this->post('/navigator/scenario', ['scenario' => 'new']);
         $this->post('/navigator/start')->assertRedirect();
-        $this->post('/navigator/entry/1', [])->assertSessionHasErrors();
-        $sample = ['answers' => [['value' => 'No', 'confidence' => 'Low'], ['value' => 'No opportunity']], 'concern' => 1];
-        $this->post('/navigator/entry/1', $sample)->assertSessionHasNoErrors();
-        $this->get('/navigator')->assertSee('Find professional help');
+        $case = NavigatorCase::firstOrFail();
+        foreach ($case->questions(1) as $id) {
+            $answers[$id] = ['value' => 'Yes', 'confidence' => 'Low'];
+        }
+        $this->post('/navigator/entry/1', ['answers' => $answers, 'note' => 'Example note'])->assertSessionHasNoErrors();
+        $this->get('/navigator/journal')->assertOk()->assertSee('Example note');
+        $this->get('/navigator/journal?download=1')->assertOk()->assertSee('Lily');
+        $this->get('/reporting')->assertOk()->assertSee('1/14');
         $this->travel(1)->days();
-        $this->get('/navigator/check-in')->assertSee('Revisit');
-        $this->post('/navigator/entry/1', $sample + ['note' => 'Updated'])->assertSessionHasNoErrors();
-        $this->get('/navigator/journal')->assertSee('Updated');
+        $this->get('/navigator/check-in')->assertOk()->assertSee('Revisit');
+        $this->get('/notifications')->assertOk()->assertSee('uncertain');
         $this->delete('/navigator/entry/1')->assertRedirect();
         $this->assertDatabaseCount('navigator_entries', 0);
-        $this->get('/navigator/alerts')->assertSee('Yesterday was missed');
     }
 
-    public function test_support_and_preferences(): void
+    public function test_journal_guidance_reflects_each_category_and_confidence(): void
     {
-        $this->post('/navigator/support/larkin', ['action' => 'save', 'note' => 'Ask about visits'])->assertSessionHasNoErrors();
-        $this->get('/navigator/support?saved=1')->assertSee('Ask about visits')->assertDontSee('Klinik Kesihatan Kempas');
-        $this->post('/navigator/support/larkin', ['action' => 'share'])->assertSessionHasErrors('consent');
-        $this->post('/navigator/support/larkin', ['action' => 'share', 'items' => ['Screening report'], 'consent' => 'on'])->assertSessionHasNoErrors();
-        $this->get('/navigator/history')->assertSee('Revoke consent');
-        $this->post('/navigator/support/larkin', ['action' => 'revoke']);
-        $this->post('/navigator/support/larkin', ['action' => 'remove']);
-        $this->get('/navigator/support?saved=1')->assertSee('No matching clinics');
-        $this->post('/navigator/alerts', ['time' => '18:30', 'enabled' => 1]);
-        $this->get('/navigator')->assertSee('18:30');
+        $this->post('/navigator/start')->assertRedirect();
+        $case = NavigatorCase::firstOrFail();
+        $case->entries()->create(['concern' => false, 'day' => 1, 'answers' => [
+            0 => ['value' => 'Yes', 'confidence' => 'High'],
+            1 => ['value' => 'No', 'confidence' => 'Low'],
+        ]]);
+        $case->entries()->create(['concern' => false, 'day' => 2, 'answers' => [
+            2 => ['value' => 'No opportunity', 'confidence' => null],
+            4 => ['value' => 'Yes', 'confidence' => 'Medium'],
+        ]]);
+        $this->get('/navigator/journal')->assertOk()
+            ->assertSee('Follow what your child points to')
+            ->assertSee('with low confidence')
+            ->assertSee('Play alongside your child')
+            ->assertSee('There was no chance')
+            ->assertSee('At snack time')
+            ->assertSee('with medium confidence')
+            ->assertSee('Repeat the shared action');
+        $case->entries()->create(['concern' => false, 'day' => 3, 'answers' => [1 => ['value' => 'No', 'confidence' => 'High']]]);
+        $this->get('/navigator/journal')->assertDontSee('2 separate days');
+        $case->entries()->create(['concern' => false, 'day' => 4, 'answers' => [1 => ['value' => 'No', 'confidence' => 'Medium']]]);
+        $this->get('/navigator/journal?download=1')->assertOk()->assertSee('2 separate days');
+        $case->entries()->create(['concern' => false, 'day' => 5, 'answers' => [1 => ['value' => 'Yes', 'confidence' => 'High']]]);
+        $this->get('/navigator/journal')->assertOk()->assertSee('Compare the setting')->assertSee('Join the activity')->assertDontSee('2 separate days');
+    }
+
+    public function test_feedback_and_private_sharing(): void
+    {
+        Storage::fake('local');
+        foreach (['overview', 'support', 'feedback', 'alerts', 'history', 'journal'] as $page) {
+            $this->get('/navigator/'.$page)->assertOk()->assertSee('Lily')->assertDontSee('Adam Tan');
+        }
+        $send = ['action' => 'share', 'items' => ['Screening report']];
+        $this->post('/navigator/support/indah', $send)->assertSessionHasErrors('consent');
+        $this->post('/navigator/support/indah', $send + ['consent' => 'on', 'sample' => UploadedFile::fake()->create('a.png', 10, 'image/png')])->assertSessionHasNoErrors();
+        $this->get('/navigator/history')->assertOk()->assertSee('a.png');
+        $this->get('/navigator/feedback')->assertSee('No replies yet');
+        $this->travel(1)->days();
+        $this->get('/notifications')->assertOk()->assertSee('feedback');
+        $this->get('/navigator/feedback')->assertOk()->assertSee('Sample clinic reply');
+        $this->get('/reporting/1')->assertOk()->assertSee('Simulated feedback');
+        $this->get('/navigator/sample/indah')->assertOk();
+        $this->post('/navigator/support/indah', ['action' => 'revoke'])->assertRedirect();
+        $this->get('/navigator/sample/indah')->assertNotFound();
+    }
+
+    public function test_rescreening_preserves_journal(): void
+    {
+        $this->post('/navigator/start');
+        $this->post('/screening', ['action' => 'submit', 'answers' => array_fill(1, 20, '0')]);
+        $this->get('/navigator')->assertSee('High likelihood')->assertSee('hero high')->assertSee('Find professional help')->assertDontSee('Example · Screening');
+        $this->post('/navigator/start')->assertStatus(409);
+        $this->get('/navigator?screen=1')->assertSee('Day 1 of 14')->assertSee('hero journey');
+        $this->get('/navigator/check-in?screen=1')->assertOk()->assertSee('Day 1 of 14');
+        $this->get('/reporting/1')->assertOk()->assertSee('Low likelihood');
+        $this->assertDatabaseCount('navigator_cases', 2);
     }
 }

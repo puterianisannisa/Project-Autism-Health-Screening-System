@@ -1,7 +1,7 @@
 @php
     $gaugeScore = $score ?? 0;
     $gaugeRisk = $riskLevel ?? 'Low';
-    $gaugeConfidence = $confidenceLevel ?? 'High';
+
 
     if ($gaugeScore <= 2) {
         $ratio = ($gaugeScore / 2) * 0.22;
@@ -79,7 +79,5 @@
         <span><i class="swatch high"></i> High 8–20</span>
     </div>
 
-    <div class="gauge-confidence">
-        Confidence: <strong>{{ $gaugeConfidence }}</strong>
-    </div>
+
 </div>

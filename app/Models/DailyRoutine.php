@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DailyRoutine extends Model
 {
@@ -13,7 +12,7 @@ class DailyRoutine extends Model
     protected $fillable = [
         'user_id',
         'child_id',
-        'title',
+        'duration_minutes', 'schedule_from', 'title',
         'category',
         'scheduled_time',
         'repeat_type',
@@ -44,8 +43,22 @@ class DailyRoutine extends Model
         ];
     }
 
-    public function user(): BelongsTo
+    public function startsLater(): bool
     {
-        return $this->belongsTo(User::class);
+        return $this->schedule_from !== null && $this->schedule_from > today()->toDateString();
+    }
+
+    public function dueToday(): bool
+    {
+        $day = strtolower(now()->format('D'));
+
+        return $this->is_active && ! $this->startsLater() && match ($this->repeat_type) {
+            'weekdays' => now()->isWeekday(),'custom' => in_array($day, $this->repeat_days ?? [], true),default => true
+        };
+    }
+
+    public function getIsCompletedAttribute(mixed $value): bool
+    {
+        return (bool) $value && $this->completed_at?->isToday();
     }
 }

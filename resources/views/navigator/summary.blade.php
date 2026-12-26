@@ -37,20 +37,28 @@
     @if(!$opportunities)
         <p>There aren’t enough everyday examples to describe a pattern. “No opportunity” means you didn’t get a chance to observe, so it is counted separately.</p>
     @else
-        <p>You recorded {{ $answers->where('value','Yes')->count() }} “Yes” and {{ $answers->where('value','No')->count() }} “No” responses across {{ $opportunities }} opportunities. A “No” describes that moment. It doesn’t establish what Adam can do in other settings.</p>
-        @if($summary['positive'])
-            <p><strong>An example you observed</strong><br>{{ collect($summary['positive'])->last() }} You answered “Yes”. Write down what helped Adam take part so you can share that context.</p>
-        @endif
+        <p>You recorded {{ $answers->where('value','Yes')->count() }} “Yes” and {{ $answers->where('value','No')->count() }} “No” responses across {{ $opportunities }} opportunities. A “No” describes that moment. It doesn’t establish what your child can do in other settings.</p>
+
         @foreach($summary['repeated'] as $id=>$days)
             <p><strong>Worth discussing</strong> · You answered “No” on days {{ implode(', ',$days) }} for “{{ config("navigator.questions.$id.1") }}” Bring these examples to a healthcare professional and describe what was happening each time.</p>
         @endforeach
     @endif
+    @foreach($summary['insights'] as $category=>$insight)
+        <section style="margin:18px 0;padding-top:14px;border-top:1px solid #164c3e33;break-inside:avoid">
+            <strong>{{ $category }}</strong>
+            <div class="muted">Day {{ $insight['day'] }} · {{ ucfirst($insight['topic']) }}</div>
+            <p>{{ $insight['description'] }}</p>
+            <p><strong>Try this</strong> · {{ $insight['tip'] }}</p>
+            @if(array_sum($insight['confidence']))
+                <div class="muted">Confidence across this category · {{ $insight['confidence']['High'] }} high · {{ $insight['confidence']['Medium'] }} medium · {{ $insight['confidence']['Low'] }} low</div>
+            @endif
+        </section>
+    @endforeach
     @if($pending)
-        <p>{{ count($pending) }} {{ count($pending)===1?'question remains':'questions remain' }} uncertain or lacked an opportunity. {{ $finished?'Keep these questions with your notes.':'Try again during a familiar routine, without asking Adam to perform.' }}</p>
-    @elseif(!$finished && !$follow)
-        <p>Choose a familiar time for the next check-in, such as playtime or a meal. Note how Adam communicates in his own way.</p>
+        <p>{{ count($pending) }} {{ count($pending)===1?'question remains':'questions remain' }} uncertain or lacked an opportunity. {{ $finished?'Keep these questions with your notes.':'Try again during a familiar routine, without asking your child to perform.' }}</p>
+
     @endif
     @if($concern)<p><strong>You flagged a concern.</strong> Contact a professional now and bring this summary. You can continue the journal while you arrange a visit.</p>@endif
-    <p class="muted">This journal cannot determine Adam’s current clinical condition or change his screening score. If you notice lost skills or have concerns, talk to his doctor without waiting for day 14.</p>
+    <p class="muted">This journal cannot determine your child’s current clinical condition or change their screening score. If you notice lost skills or have concerns, talk to their doctor without waiting for day 14.</p>
     @unless($offline??false)<a class="btn {{ $follow?'big':'' }}" href="{{ $url('support') }}">{{ $follow?'Find professional help':'Find professional support' }} →</a>@endunless
 </section>

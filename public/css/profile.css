@@ -7,7 +7,18 @@ aside a { color: #fff; text-decoration: none; padding: 12px; border-radius: 10px
 aside a.active { background: #3f8a6c; margin-top: 16px; }
 aside form { margin-top: auto; }
 main { flex: 1; padding: 28px; max-width: 760px; }
-.guest main { margin: auto; max-width: 420px; }
+.guest main { margin: auto; max-width: 492px; }
+.family-brand { text-align:center; font-weight:700; color:#205b4a; }
+.family-brand strong { display:block; font-size:1.65rem; letter-spacing:.04em; }
+.guest .card { border:1px solid #c6dfd4; padding:clamp(20px,4vw,32px); }
+.guest h1 { margin:0 0 18px; font-size:1.65rem; }
+.guest button { width:100%; }
+main a { color:#08654e; font-weight:700; }
+main a:hover { text-decoration-thickness:2px; }
+button:hover { filter:brightness(.92); }
+.app main { min-width:0; overflow-wrap:anywhere; }
+.app aside { position:sticky; top:0; height:100vh; }
+@media(max-width:700px){.app aside {position:static;height:auto;flex-flow:row wrap;align-items:center;padding:10px;gap:4px}.app aside a.active{margin:0}.app aside span{display:none}.app aside form{margin:0}}
 header { margin-bottom: 20px; }
 .card { display: block; background: #fdfaf0; border-radius: 16px; padding: 22px; margin-bottom: 18px; }
 label { display: block; font-weight: 700; margin-bottom: 12px; }

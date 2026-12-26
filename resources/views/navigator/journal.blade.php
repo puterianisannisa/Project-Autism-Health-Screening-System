@@ -1,8 +1,8 @@
 @if($page==='check-in')
 <small>Day {{ $edit }} of 14 · {{ count($ids) }} questions</small>
 <h1>{{ $entry?'Review your entry':'Today’s check-in' }}</h1>
-<p>Think about ordinary moments with Adam. If there wasn’t a chance to see something, choose “No opportunity”.</p>
-<form method="post" action="{{ route('navigator.record',$edit) }}">@csrf
+<p>Think about ordinary moments with your child. If there wasn’t a chance to see something, choose “No opportunity”.</p>
+<form method="post" action="{{ route('navigator.record',$edit) }}">@csrf <input type="hidden" name="_child" value="{{ session('child_id') }}"><input type="hidden" name="screen" value="{{ $case->screening_id }}">
 @foreach($ids as $id)
 @php([$topic,$prompt]=config("navigator.questions.$id"))
 <section class="question"><svg class="art" aria-hidden="true"><use href="{{ asset('navigator-assets/icons.svg') }}#{{ match($topic){'Play','Imitation'=>'blocks','Communication','Understanding'=>'feedback',default=>'child'} }}"/></svg><small>{{ $loop->iteration }} · {{ $topic }} {{ in_array($id,$case->pending($edit))?'· Revisit':'' }}</small><h3>{{ $prompt }}</h3>
@@ -24,15 +24,15 @@
 <div class="row actions">
 @if(!$finished&&!$today)<a class="btn" href="{{ $url('check-in') }}">Start today’s check-in →</a>@endif
 <a href="#responses">Review responses ↓</a>
-<a href="{{ route('navigator.page',['page'=>'journal','download'=>1]) }}">Download summary</a>
+<a href="{{ route('navigator.page',['screen'=>$case->screening_id,'page'=>'journal','download'=>1]) }}">Download summary</a>
 <a href="{{ $url('dashboard') }}">Return to dashboard</a>
 </div>
 <div class="entries" id="responses"><h2>Daily responses</h2>
 @foreach(range(min(14,$day),1) as $i)
 @php($log=$logs->get($i))
 <section><div class="spread"><h3>Day {{ $i }} · {{ \Illuminate\Support\Carbon::parse($case->started)->addDays($i-1)->format('d M Y') }}</h3>
-@if($log)<div class="row"><a href="{{ route('navigator.page',['page'=>'check-in','day'=>$i]) }}">Edit</a>
-<form method="post" action="{{ route('navigator.remove',$i) }}" onsubmit="return confirm('Delete this entry? Past days cannot be filled again.')">@csrf @method('DELETE')<button class="danger">Delete</button></form></div>
+@if($log)<div class="row"><a href="{{ route('navigator.page',['screen'=>$case->screening_id,'page'=>'check-in','day'=>$i]) }}">Edit</a>
+<form method="post" action="{{ route('navigator.remove',$i) }}" onsubmit="return confirm('Delete this entry? Past days cannot be filled again.')">@csrf <input type="hidden" name="_child" value="{{ session('child_id') }}"><input type="hidden" name="screen" value="{{ $case->screening_id }}"> @method('DELETE')<button class="danger">Delete</button></form></div>
 @else<span>{{ $i===$day?'Due today':'Missed' }}</span>@endif</div>
 @if($log)
 @foreach($log->answers as $id=>$a)<p class="line">{{ config("navigator.questions.$id.1") }} <strong>{{ $a['value'] }} {{ $a['confidence']?' · '.$a['confidence'].' confidence':'' }}</strong></p>@endforeach

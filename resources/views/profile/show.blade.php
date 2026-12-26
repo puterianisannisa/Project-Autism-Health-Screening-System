@@ -8,7 +8,12 @@
 @endif
 
 @if ($user->role === 'parent' && ! $todo)
-    <x-demo-step step="2" destination="screening.index" label="Next · Autism screening" />
+    <div id="children"></div>
+    @if($child)
+        <p><a href="{{ route('screening.index') }}">Screening for {{ $child->child_name }} →</a></p>
+    @else
+        <p>Add your first child to begin screening.</p>
+    @endif
     @if ($children->count() > 1)
     <form class="switch" method="post" action="{{ route('children.select') }}">
         @csrf
@@ -21,13 +26,13 @@
 
     @if ($child)
     <section class="card">
-        <h2>{{ $child->child_name }}, {{ $child->ageInMonths() }} months</h2>
+        <h2>{{ $child->child_name }}, {{ $child->ageLabel() }}</h2>
         <form method="post" action="{{ route('children.update', $child->id) }}">
             @csrf @method('PUT')
             @include('profile.fields', ['item' => $child])
             <button>Save child</button>
         </form>
-        <form method="post" action="{{ route('children.destroy', $child->id) }}" onsubmit="return confirm('Delete this child?')">
+        <form method="post" action="{{ route('children.destroy', $child->id) }}" onsubmit="return confirm('Delete this child and their screenings, reports, observations and routines?')">
             @csrf @method('DELETE')
             <button class="danger">Delete child</button>
         </form>
@@ -51,7 +56,7 @@
 @endif
 
 <section class="card">
-    <h2>{{ $user->role === 'ngo' ? 'Administrator details' : 'Parent details' }}</h2>
+    <h2 id="account">{{ $user->role === 'ngo' ? 'Administrator details' : 'Parent details' }}</h2>
     <form method="post" action="{{ route('profile.update') }}">
         @csrf @method('PUT')
         <label>Full name <input name="name" value="{{ $user->name }}" required></label>

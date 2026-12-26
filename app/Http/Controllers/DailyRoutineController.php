@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\DailyRoutine;
+use App\Services\RoutinePlan;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class DailyRoutineController extends Controller
@@ -14,9 +17,8 @@ class DailyRoutineController extends Controller
     public function index(): View
     {
         $now = Carbon::now();
-        $todayKey = strtolower($now->format('D')); // mon, tue, wed, thu, fri, sat, sun
 
-        $routines = DailyRoutine::query()
+        $routines = DailyRoutine::where('child_id', session('child_id'))
             ->when(Auth::check(), fn ($query) => $query->where('user_id', Auth::id()))
             ->orderBy('scheduled_time')
             ->get();
@@ -25,7 +27,7 @@ class DailyRoutineController extends Controller
         $overdueAlerts = [];
 
         foreach ($routines as $routine) {
-            if (! $routine->is_active || $routine->is_completed || ! $this->appliesToday($routine, $todayKey)) {
+            if ($routine->is_completed || ! $routine->dueToday()) {
                 continue;
             }
 
@@ -50,7 +52,33 @@ class DailyRoutineController extends Controller
             }
         }
 
-        return view('daily-routines.index', compact('routines', 'beforeDueAlerts', 'overdueAlerts'));
+        return view('daily-routines.index', compact('routines', 'beforeDueAlerts', 'overdueAlerts') + RoutinePlan::progress($routines));
+    }
+
+    public function build(Request $request): RedirectResponse
+    {
+        $startDate = $this->startDate($request);
+        $catalog = [];
+        foreach (RoutinePlan::ACTIVITIES as $phase => $options) {
+            foreach ($options as $id => $option) {
+                $catalog[$id] = [$phase, ...$option];
+            }
+        }
+        $selection = $request->validate(['activities' => 'required|array|min:1', 'activities.*' => ['string', 'distinct', Rule::in(array_keys($catalog))]]);
+        $rows = [];
+        foreach ($selection['activities'] as $id) {
+            $request->validate(["times.$id" => 'required|date_format:H:i', "minutes.$id" => 'required|integer|min:1|max:720']);
+            [$category,$title,$time,$minutes,$notes] = $catalog[$id];
+            $rows[] = ['title' => $title, 'category' => $category, 'notes' => $notes, 'scheduled_time' => $request->input("times.$id"), 'duration_minutes' => $request->integer("minutes.$id"), 'repeat_type' => 'daily', 'user_id' => Auth::id(), 'child_id' => session('child_id'), 'schedule_from' => $startDate];
+        }
+        DB::transaction(function () use ($rows): void {
+            RoutinePlan::check($rows);
+            foreach ($rows as $row) {
+                DailyRoutine::create($row);
+            }
+        });
+
+        return to_route('daily-routines.index', ['view' => 'schedule'])->with('success', 'Your daily schedule is ready.');
     }
 
     public function create(): View
@@ -61,9 +89,11 @@ class DailyRoutineController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateRoutine($request);
+        $validated['child_id'] = session('child_id');
         $validated['user_id'] = Auth::id();
 
-        DailyRoutine::create($validated);
+        RoutinePlan::check([$validated]);
+        DailyRoutine::create($validated + ['schedule_from' => $this->startDate($request)]);
 
         return redirect()
             ->route('daily-routines.index')
@@ -90,6 +120,8 @@ class DailyRoutineController extends Controller
             $validated['overdue_notified_at'] = null;
         }
 
+        RoutinePlan::check([$validated], $dailyRoutine->id);
+        RoutinePlan::closeDays($dailyRoutine);
         $dailyRoutine->update($validated);
 
         return redirect()
@@ -99,6 +131,7 @@ class DailyRoutineController extends Controller
 
     public function destroy(DailyRoutine $dailyRoutine): RedirectResponse
     {
+        RoutinePlan::closeDays($dailyRoutine);
         $dailyRoutine->delete();
 
         return redirect()
@@ -108,16 +141,23 @@ class DailyRoutineController extends Controller
 
     public function toggle(DailyRoutine $dailyRoutine): RedirectResponse
     {
-        $completed = ! $dailyRoutine->is_completed;
+        if (! $dailyRoutine->dueToday()) {
+            return back()->with('success', 'This task is not scheduled today.');
+        }
 
-        $dailyRoutine->update([
-            'is_completed' => $completed,
-            'completed_at' => $completed ? Carbon::now() : null,
-        ]);
+        return DB::transaction(function () use ($dailyRoutine): RedirectResponse {
+            $completed = ! $dailyRoutine->is_completed;
 
-        return redirect()
-            ->route('daily-routines.index')
-            ->with('success', $completed ? 'Routine marked as completed!' : 'Routine marked as pending.');
+            DB::table('routine_logs')->updateOrInsert(['daily_routine_id' => $dailyRoutine->id, 'routine_date' => today()->toDateString()], ['child_id' => session('child_id'), 'title' => $dailyRoutine->title, 'completed_at' => $completed ? now() : null]);
+            $dailyRoutine->update([
+                'is_completed' => $completed,
+                'completed_at' => $completed ? Carbon::now() : null,
+            ]);
+
+            return redirect()
+                ->route('daily-routines.index', request('view') === 'checklist' ? ['view' => 'checklist'] : [])
+                ->with('success', $completed ? 'Routine marked as completed!' : 'Routine marked as pending.');
+        });
     }
 
     private function validateRoutine(Request $request): array
@@ -127,7 +167,8 @@ class DailyRoutineController extends Controller
             'category' => ['nullable', 'string', 'max:100'],
             'scheduled_time' => ['required', 'date_format:H:i'],
             'repeat_type' => ['required', 'in:daily,weekdays,custom'],
-            'repeat_days' => ['nullable', 'array'],
+            'duration_minutes' => ['sometimes', 'required', 'integer', 'min:1', 'max:720'],
+            'repeat_days' => ['required_if:repeat_type,custom', 'nullable', 'array'],
             'repeat_days.*' => ['in:mon,tue,wed,thu,fri,sat,sun'],
             'notes' => ['nullable', 'string'],
             'is_active' => ['nullable', 'boolean'],
@@ -137,6 +178,7 @@ class DailyRoutineController extends Controller
             'overdue_after_minutes' => ['required', 'integer', 'min:0', 'max:180'],
         ]);
 
+        $data['duration_minutes'] ??= 15;
         $data['is_active'] = $request->boolean('is_active', true);
         $data['notify_before_enabled'] = $request->boolean('notify_before_enabled');
         $data['notify_overdue_enabled'] = $request->boolean('notify_overdue_enabled');
@@ -145,13 +187,10 @@ class DailyRoutineController extends Controller
         return $data;
     }
 
-    private function appliesToday(DailyRoutine $routine, string $todayKey): bool
+    private function startDate(Request $request): string
     {
-        return match ($routine->repeat_type) {
-            'daily' => true,
-            'weekdays' => in_array($todayKey, ['mon', 'tue', 'wed', 'thu', 'fri'], true),
-            'custom' => in_array($todayKey, $routine->repeat_days ?? [], true),
-            default => true,
-        };
+        $request->validate(['start_tomorrow' => ['sometimes', 'boolean']]);
+
+        return today()->addDays($request->boolean('start_tomorrow') ? 1 : 0)->toDateString();
     }
 }

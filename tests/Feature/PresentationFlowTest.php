@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use Database\Seeders\MChatRQuestionSeeder;
-use Database\Seeders\ReportingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -11,9 +10,9 @@ class PresentationFlowTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_parent_can_present_the_six_independent_steps(): void
+    public function test_parent_can_present_the_linked_steps(): void
     {
-        $this->seed([MChatRQuestionSeeder::class, ReportingSeeder::class]);
+        $this->seed([MChatRQuestionSeeder::class]);
         $this->get('/')->assertOk()->assertSee(route('register'));
         $this->get('/register')->assertOk();
         $parent = ['name' => 'Sam', 'email' => 'sam@example.test', 'contact_no' => '0123456789'];
@@ -32,9 +31,13 @@ class PresentationFlowTest extends TestCase
             'action' => 'submit', 'answers' => array_fill(1, 20, '1'),
         ])->assertOk()->assertSee(route('reporting.index'));
         $this->assertDatabaseHas('screening_sessions', ['completion_status' => 'completed']);
-        $this->get('/reporting')->assertOk()->assertSee(route('daily-routines.index'));
+        $this->get('/reporting')->assertOk()->assertSee('Continue to dashboard')->assertSee(route('home'));
+        $this->get('/home')->assertOk()->assertSee('Alex')->assertSee(route('daily-routines.index'))
+            ->assertSee(route('daily-routines.create'))->assertSee(route('screening.create'))
+            ->assertSee(route('reporting.index'))->assertSee(route('navigator.page', 'support'))
+            ->assertSee(route('navigator.page', 'check-in'))->assertSee(route('logout'));
         $this->get('/daily-routines')->assertOk()->assertSee(route('navigator.page'));
-        $this->get('/navigator')->assertOk()->assertSee('Finish')->assertSee(route('profile'));
+        $this->get('/navigator')->assertOk()->assertSee('Back to dashboard')->assertSee(route('home'));
         $this->post('/logout');
         $this->post('/login', ['email' => $parent['email'], 'password' => 'demo-test'])->assertRedirectToRoute('home');
         $this->get('/home')->assertOk()->assertSee(route('profile'));
