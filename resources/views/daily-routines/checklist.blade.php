@@ -21,7 +21,7 @@
             <h2 class="text-lg font-bold mb-3">{{ $label }} · {{ $items->count() }}</h2>
             <div class="space-y-3">
                 @foreach($items as $task)
-                    <article @class(['flex gap-4 items-start p-4 sm:p-5 rounded-2xl border','bg-white border-slate-200'=>!$task->is_completed,'bg-emerald-50 border-emerald-200'=>$task->is_completed])>
+                    <article @class(['animate-routine-complete' => session('just_completed_id') === $task->id, 'flex gap-4 items-start p-4 sm:p-5 rounded-2xl border','bg-white border-slate-200'=>!$task->is_completed,'bg-emerald-50 border-emerald-200'=>$task->is_completed])>
                         <form action="{{ route('daily-routines.toggle',$task) }}" method="post">
                             @csrf
                             @method('PATCH')
@@ -34,6 +34,7 @@
                         <div class="min-w-0 grow">
                             <div class="flex flex-wrap gap-2 items-center text-sm text-slate-600">
                                 {{ \Carbon\Carbon::parse($task->scheduled_time)->format('g:i A') }} · {{ $task->duration_minutes }} min
+                                @if($task->is_completed)<span class="font-semibold text-forest-dark">Task Completed</span>@endif
                                 @if(collect($overdueAlerts)->contains('id',$task->id))
                                     <span class="rounded-full bg-amber-100 text-amber-900 px-3 py-1">Overdue</span>
                                 @endif

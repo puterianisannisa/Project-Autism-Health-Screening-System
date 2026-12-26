@@ -83,7 +83,12 @@ class DailyRoutineController extends Controller
 
     public function create(): View
     {
-        return view('daily-routines.create');
+        $existingRoutines = DailyRoutine::where('child_id', session('child_id'))
+            ->where('user_id', Auth::id())
+            ->orderBy('scheduled_time')
+            ->get();
+
+        return view('daily-routines.create', compact('existingRoutines'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -156,7 +161,8 @@ class DailyRoutineController extends Controller
 
             return redirect()
                 ->route('daily-routines.index', request('view') === 'checklist' ? ['view' => 'checklist'] : [])
-                ->with('success', $completed ? 'Routine marked as completed!' : 'Routine marked as pending.');
+                ->with('just_completed_id', $completed ? $dailyRoutine->id : null)
+                ->with('success', $completed ? 'Task Completed — routine marked as done!' : 'Routine marked as pending.');
         });
     }
 

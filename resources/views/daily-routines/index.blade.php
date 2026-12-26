@@ -38,6 +38,14 @@
         aside nav a, aside a[href] { color:white; }
         .timing { flex-wrap:wrap; }
         @media(max-width:640px){header, #my-routines-list > div > div {flex-wrap:wrap}}
+            @media (prefers-reduced-motion: no-preference) {
+            @keyframes routineCompletePop {
+                0% { transform: scale(.98); background-color: #dcfce7; }
+                60% { transform: scale(1.01); background-color: #eaf5ef; }
+                100% { transform: scale(1); }
+            }
+            .animate-routine-complete { animation: routineCompletePop .9s ease-out; }
+        }
     </style>
     <link rel="stylesheet" href="{{ asset('css/aesss.css') }}">
 </head>
